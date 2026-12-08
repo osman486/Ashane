@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Меню Ашхане</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        :root {
+            --green: #6b7f4e;
+            --brown: #4a3728;
+            --brown-price: #8b4513;
+            --bg: #f5efe6;
+            --card: #fffdf9;
+            --border: #e8ddcc;
+            
+            --font-item: 0.95rem;   /* Название блюда */
+            --font-price: 1rem;     /* Цена */
+            --font-header: 1.15rem; /* Заголовки категорий */
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(107,127,78,0.06) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(139,69,19,0.05) 0%, transparent 45%);
+            color: var(--brown);
+            font-family: 'Nunito', system-ui, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+            min-height: 100vh;
+        }
+
+        /* --- ШАПКА (компактная) --- */
+        .header {
+            text-align: center;
+            padding: 12px 12px 4px 12px;
+            flex-shrink: 0;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: var(--brown);
+            letter-spacing: 0.3px;
+            line-height: 1.2;
+        }
+
+        .day-badge {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 3px 16px;
+            background: var(--green);
+            color: #fdfaf5;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            box-shadow: 0 2px 8px rgba(107,127,78,0.2);
+            text-transform: uppercase;
+        }
+
+        /* --- КНОПКИ ВЫБОРА ДНЯ (компактные) --- */
+        .day-picker {
+            display: flex;
+            gap: 6px;
+            padding: 8px 12px;
+            overflow-x: auto;
+            flex-shrink: 0;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .day-picker::-webkit-scrollbar { display: none; }
+
+        .day-btn {
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1.5px solid var(--green);
+            background: var(--card);
+            color: var(--green);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .day-btn:active { transform: scale(0.95); }
+
+        .day-btn.active {
+            background: var(--green);
+            color: #fdfaf5;
+            box-shadow: 0 2px 8px rgba(107,127,78,0.3);
+        }
+
+        .day-btn.today-btn {
+            border-color: var(--brown-price);
+            color: var(--brown-price);
+        }
+
+        .day-btn.today-btn.active {
+            background: var(--brown-price);
+            color: #fff;
+            border-color: var(--brown-price);
+        }
+
+        /* --- КОНТЕНТ --- */
+        #menu-container {
+            flex: 1;
+            padding: 4px 12px 20px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .category { animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .category h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: var(--font-header);
+            color: var(--green);
+            padding-bottom: 4px;
+            border-bottom: 2px dashed #c9b8a3;
+            letter-spacing: 0.3px;
+            margin-bottom: 8px;
+        }
+
+        .items {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card);
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--green);
+            box-shadow: 0 1px 4px rgba(74,55,40,0.04);
+        }
+
+        .item-name {
+            font-weight: 700;
+            color: var(--brown);
+            font-size: var(--font-item);
+            padding-right: 10px;
+            line-height: 1.2;
+        }
+
+        .item-price {
+            color: var(--brown-price);
+            font-weight: 800;
+            white-space: nowrap;
+            font-size: var(--font-price);
+        }
+
+        .loading, .error {
+            text-align: center;
+            font-size: 1rem;
+            color: #8a7a68;
+            margin-top: 20vh;
+        }
+
+        .error { color: #a0453a; }
+
+        /* --- НА ПЛАНШЕТАХ И ЭКРАНАХ ПОШИРЕ --- */
+        @media (min-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .day-badge { font-size: 0.9rem; }
+            .day-btn { font-size: 0.85rem; padding: 8px 16px; }
+            #menu-container {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px 24px;
+                max-width: 800px;
+                margin: 0 auto;
+                width: 100%;
+            }
+            :root {
+                --font-item: 1.05rem;
+                --font-price: 1.15rem;
+                --font-header: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Меню Ашхане</h1>
+        <div class="day-badge" id="day-badge">Загрузка...</div>
+    </div>
+
+    <div class="day-picker" id="day-picker">
+        <button class="day-btn today-btn active" data-day="today">Сегодня</button>
+        <button class="day-btn" data-day="Понедельник">Пн</button>
+        <button class="day-btn" data-day="Вторник">Вт</button>
+        <button class="day-btn" data-day="Среда">Ср</button>
+        <button class="day-btn" data-day="Четверг">Чт</button>
+        <button class="day-btn" data-day="Пятница">Пт</button>
+    </div>
+
+    <div id="menu-container">
+        <div class="loading">Загрузка...</div>
+    </div>
+
+    <script>
+        const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+        let selectedDay = 'today';
+
+        function getTodayName() {
+            const realDay = DAYS_RU[new Date().getDay()];
+            if (realDay === 'Суббота' || realDay === 'Воскресенье') return 'Понедельник';
+            return realDay;
+        }
+
+        function getEffectiveDay() {
+            return selectedDay === 'today' ? getTodayName() : selectedDay;
+        }
+
+        function groupByCategory(items) {
+            return items.reduce((acc, item) => {
+                (acc[item.category] = acc[item.category] || []).push(item);
+                return acc;
+            }, {});
+        }
+
+        async function loadMenu() {
+            const badge = document.getElementById('day-badge');
+            const container = document.getElementById('menu-container');
+            const day = getEffectiveDay();
+            badge.textContent = day;
+
+            try {
+                const response = await fetch(`/api/menu/${encodeURIComponent(day)}`);
+                if (!response.ok) throw new Error('Ошибка загрузки');
+                const items = await response.json();
+
+                if (items.length === 0) {
+                    container.innerHTML = '<div class="loading">На этот день меню пока нет</div>';
+                    return;
+                }
+
+                const grouped = groupByCategory(items);
+                const order = ['Супы', 'Горячее', 'Гарниры', 'Салаты', 'Блины', 'Сезонные'];
+                
+                const sortedKeys = Object.keys(grouped).sort(
+                    (a, b) => (order.indexOf(a) === -1 ? 99 : order.indexOf(a)) -
+                              (order.indexOf(b) === -1 ? 99 : order.indexOf(b))
+                );
+
+                container.innerHTML = sortedKeys.map(cat => `
+                    <div class="category">
+                        <h2>${cat}</h2>
+                        <div class="items">
+                            ${grouped[cat].map(item => `
+                                <div class="item">
+                                    <span class="item-name">${item.name}</span>
+                                    <span class="item-price">${Number(item.price).toFixed(0)} ₽</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = '<div class="error">Не удалось загрузить меню.<br>Проверьте соединение.</div>';
+            }
+        }
+
+        function setupDayPicker() {
+            const buttons = document.querySelectorAll('.day-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedDay = btn.dataset.day;
+                    buttons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    loadMenu();
+                    document.getElementById('menu-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+        }
+
+        setupDayPicker();
+        loadMenu();
+        setInterval(loadMenu, 3600000); // Раз в час
+    </script>
+</body>
+</html>
