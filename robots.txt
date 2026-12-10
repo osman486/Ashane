@@ -1,0 +1,2 @@
+User-agent: *
+Disallow: /osman486-ashane-9a59.twc1.net
