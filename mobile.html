@@ -18,9 +18,9 @@
             --card: #fffdf9;
             --border: #e8ddcc;
             
-            --font-item: 0.95rem;   /* Название блюда */
-            --font-price: 1rem;     /* Цена */
-            --font-header: 1.15rem; /* Заголовки категорий */
+            --font-item: 0.95rem;
+            --font-price: 1rem;
+            --font-header: 1.15rem;
         }
 
         html, body {
@@ -41,7 +41,6 @@
             min-height: 100vh;
         }
 
-        /* --- ШАПКА (компактная) --- */
         .header {
             text-align: center;
             padding: 12px 12px 4px 12px;
@@ -70,7 +69,6 @@
             text-transform: uppercase;
         }
 
-        /* --- КНОПКИ ВЫБОРА ДНЯ (компактные) --- */
         .day-picker {
             display: flex;
             gap: 6px;
@@ -118,7 +116,6 @@
             border-color: var(--brown-price);
         }
 
-        /* --- КОНТЕНТ --- */
         #menu-container {
             flex: 1;
             padding: 4px 12px 20px 12px;
@@ -186,7 +183,6 @@
 
         .error { color: #a0453a; }
 
-        /* --- НА ПЛАНШЕТАХ И ЭКРАНАХ ПОШИРЕ --- */
         @media (min-width: 600px) {
             h1 { font-size: 1.8rem; }
             .day-badge { font-size: 0.9rem; }
@@ -224,6 +220,11 @@
 
     <div id="menu-container">
         <div class="loading">Загрузка...</div>
+    </div>
+
+    <!-- Плашка с контактами для мобильной версии -->
+    <div style="text-align: center; padding: 16px 10px; font-size: 0.95rem; color: #4a3728; border-top: 1px dashed #e8ddcc; margin-top: auto; background: rgba(255,253,249,0.5);">
+        Доставка еды: <a href="tel:+79788623719" style="color: #8b4513; font-weight: 800; text-decoration: none;">+7 (978) 862-37-19</a>
     </div>
 
     <script>
