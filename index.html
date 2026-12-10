@@ -47,9 +47,7 @@
                 radial-gradient(circle at 15% 20%, rgba(107,127,78,0.06) 0%, transparent 40%),
                 radial-gradient(circle at 85% 80%, rgba(139,69,19,0.05) 0%, transparent 45%);
             color: var(--brown);
-            height: 100vh;
-            width: 100vw;
-            overflow: hidden;
+            min-height: 100vh; /* Изменено: разрешаем странице расти */
             display: flex;
             flex-direction: column;
             padding: 1vh 2vw 0 2vw;
@@ -101,6 +99,11 @@
             margin: 1vh 0 1.5vh 0;
             flex-wrap: wrap;
             flex-shrink: 0;
+            position: sticky; /* Добавлено: кнопки остаются наверху при прокрутке */
+            top: 0;
+            z-index: 10;
+            background-color: var(--bg);
+            padding-bottom: 1vh;
         }
 
         .day-btn {
@@ -149,16 +152,14 @@
             grid-template-columns: 1fr 1fr 1fr;
             gap: 3vw;
             flex: 1;
-            height: 100%;
-            overflow: hidden;
+            /* Изменено: убираем жесткую фиксацию высоты */
         }
 
         .column {
             display: flex;
             flex-direction: column;
             gap: 2vh;
-            height: 100%;
-            overflow: hidden;
+            /* Изменено: убираем жесткую фиксацию высоты и overflow: hidden */
         }
 
         .category {
@@ -273,13 +274,13 @@
         <div class="column" id="col-3"></div>
     </div>
 
-    <!-- Скрытый текст для поисковых роботов (Яндекс прочитает это, а гости не увидят) -->
+    <!-- Скрытый текст для поисковых роботов -->
     <div class="seo-text">
         <h2>Кафе Ашхане в Симферополе</h2>
         <p>Вкусная домашняя еда и быстрая доставка обедов в Симферополе. Наше меню обновляется ежедневно. Закажите доставку еды по телефону +7 (978) 862-37-49. Адрес: г. Симферополь, ул. Ленина, д. 1 (замените на ваш реальный адрес).</p>
     </div>
 
-    <!-- Видимая плашка внизу (для живых людей) -->
+    <!-- Видимая плашка внизу -->
     <div class="footer-info">
         Кафе Ашхане в Симферополе • Доставка еды: <strong>+7 (978) 862-37-49</strong>
     </div>
@@ -361,6 +362,8 @@
                     buttons.forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');
                     loadMenu();
+                    // Скроллим вверх к меню при смене дня
+                    document.getElementById('menu-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
                 });
             });
         }
