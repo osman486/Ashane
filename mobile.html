@@ -12,24 +12,26 @@
 
         :root {
             --green: #6b7f4e;
+            --green-soft: #eef2e6;
             --brown: #4a3728;
+            --brown-muted: #7c6858;
             --brown-price: #8b4513;
+            --price-soft: #fbf0e4;
             --bg: #f5efe6;
             --card: #fffdf9;
             --border: #e8ddcc;
-            
-            --font-item: 0.95rem;
-            --font-price: 1rem;
-            --font-header: 1.15rem;
+
+            --font-item: 0.98rem;
+            --font-price: 0.96rem;
+            --font-header: 1.2rem;
         }
 
         html, body {
-            height: 100%;
             overflow-x: hidden;
             background-color: var(--bg);
             background-image:
-                radial-gradient(circle at 15% 20%, rgba(107,127,78,0.06) 0%, transparent 40%),
-                radial-gradient(circle at 85% 80%, rgba(139,69,19,0.05) 0%, transparent 45%);
+                radial-gradient(circle at 15% 15%, rgba(107, 127, 78, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(139, 69, 19, 0.06) 0%, transparent 45%);
             color: var(--brown);
             font-family: 'Nunito', system-ui, sans-serif;
         }
@@ -43,13 +45,22 @@
 
         .header {
             text-align: center;
-            padding: 12px 12px 4px 12px;
+            padding: 14px 12px 6px 12px;
             flex-shrink: 0;
+        }
+
+        .eyebrow {
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 1.6px;
+            text-transform: uppercase;
+            color: var(--brown-muted);
+            margin-bottom: 2px;
         }
 
         h1 {
             font-family: 'Playfair Display', serif;
-            font-size: 1.3rem;
+            font-size: 1.45rem;
             color: var(--brown);
             letter-spacing: 0.3px;
             line-height: 1.2;
@@ -57,52 +68,58 @@
 
         .day-badge {
             display: inline-block;
-            margin-top: 4px;
-            padding: 3px 16px;
+            margin-top: 6px;
+            padding: 4px 18px;
             background: var(--green);
             color: #fdfaf5;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            box-shadow: 0 2px 8px rgba(107,127,78,0.2);
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            box-shadow: 0 3px 10px rgba(107, 127, 78, 0.24);
             text-transform: uppercase;
         }
 
         .day-picker {
             display: flex;
-            gap: 6px;
-            padding: 8px 12px;
+            gap: 7px;
+            padding: 8px 12px 10px 12px;
             overflow-x: auto;
             flex-shrink: 0;
             scrollbar-width: none;
             -webkit-overflow-scrolling: touch;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(245, 239, 230, 0.92);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(232, 221, 204, 0.75);
         }
 
         .day-picker::-webkit-scrollbar { display: none; }
 
         .day-btn {
             font-family: 'Nunito', sans-serif;
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             font-weight: 700;
-            padding: 6px 12px;
-            border-radius: 20px;
+            padding: 6px 14px;
+            border-radius: 999px;
             border: 1.5px solid var(--green);
             background: var(--card);
             color: var(--green);
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease;
             white-space: nowrap;
             flex-shrink: 0;
             user-select: none;
         }
 
-        .day-btn:active { transform: scale(0.95); }
+        .day-btn:active { transform: scale(0.96); }
 
         .day-btn.active {
             background: var(--green);
             color: #fdfaf5;
-            box-shadow: 0 2px 8px rgba(107,127,78,0.3);
+            box-shadow: 0 3px 10px rgba(107, 127, 78, 0.28);
         }
 
         .day-btn.today-btn {
@@ -114,17 +131,25 @@
             background: var(--brown-price);
             color: #fff;
             border-color: var(--brown-price);
+            box-shadow: 0 3px 10px rgba(139, 69, 19, 0.26);
         }
 
         #menu-container {
             flex: 1;
-            padding: 4px 12px 20px 12px;
+            padding: 12px 12px 20px 12px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
         }
 
-        .category { animation: fadeIn 0.3s ease; }
+        .category {
+            background: rgba(255, 253, 249, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 12px 14px 12px;
+            box-shadow: 0 2px 8px rgba(74, 55, 40, 0.04);
+            animation: fadeIn 0.28s ease;
+        }
 
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(5px); }
@@ -135,69 +160,107 @@
             font-family: 'Playfair Display', serif;
             font-size: var(--font-header);
             color: var(--green);
-            padding-bottom: 4px;
-            border-bottom: 2px dashed #c9b8a3;
-            letter-spacing: 0.3px;
-            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 2px dashed #d5c5b0;
+            letter-spacing: 0.2px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .category-count {
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--brown-muted);
+            background: var(--bg);
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
         }
 
         .items {
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 7px;
         }
 
         .item {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
             background: var(--card);
-            padding: 8px 10px;
-            border-radius: 8px;
+            padding: 9px 11px;
+            border-radius: 9px;
             border: 1px solid var(--border);
             border-left: 4px solid var(--green);
-            box-shadow: 0 1px 4px rgba(74,55,40,0.04);
+            box-shadow: 0 1px 4px rgba(74, 55, 40, 0.04);
         }
 
         .item-name {
             font-weight: 700;
             color: var(--brown);
             font-size: var(--font-item);
-            padding-right: 10px;
-            line-height: 1.2;
+            line-height: 1.25;
         }
 
         .item-price {
             color: var(--brown-price);
+            background: var(--price-soft);
+            padding: 3px 8px;
+            border-radius: 7px;
             font-weight: 800;
             white-space: nowrap;
             font-size: var(--font-price);
+            flex-shrink: 0;
         }
 
         .loading, .error {
             text-align: center;
             font-size: 1rem;
-            color: #8a7a68;
-            margin-top: 20vh;
+            font-weight: 700;
+            color: var(--brown-muted);
+            margin-top: 16vh;
+            padding: 24px 12px;
         }
 
         .error { color: #a0453a; }
 
+        .footer-contact {
+            text-align: center;
+            padding: 15px 12px;
+            font-size: 0.95rem;
+            color: var(--brown);
+            border-top: 1px dashed #d5c5b0;
+            margin-top: auto;
+            background: rgba(255, 253, 249, 0.75);
+        }
+
+        .footer-contact a {
+            color: var(--brown-price);
+            font-weight: 800;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(139, 69, 19, 0.3);
+        }
+
         @media (min-width: 600px) {
             h1 { font-size: 1.8rem; }
-            .day-badge { font-size: 0.9rem; }
-            .day-btn { font-size: 0.85rem; padding: 8px 16px; }
+            .day-badge { font-size: 0.85rem; }
+            .day-btn { font-size: 0.88rem; padding: 7px 16px; }
             #menu-container {
                 display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 16px 24px;
-                max-width: 800px;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 18px 22px;
+                max-width: 860px;
                 margin: 0 auto;
                 width: 100%;
+                align-items: start;
             }
             :root {
                 --font-item: 1.05rem;
-                --font-price: 1.15rem;
+                --font-price: 1.05rem;
                 --font-header: 1.3rem;
             }
         }
@@ -205,6 +268,7 @@
 </head>
 <body>
     <div class="header">
+        <div class="eyebrow">Домашняя кухня • Симферополь</div>
         <h1>Меню Ашхане</h1>
         <div class="day-badge" id="day-badge">Загрузка...</div>
     </div>
@@ -222,13 +286,13 @@
         <div class="loading">Загрузка...</div>
     </div>
 
-    <!-- Плашка с контактами для мобильной версии -->
-    <div style="text-align: center; padding: 16px 10px; font-size: 0.95rem; color: #4a3728; border-top: 1px dashed #e8ddcc; margin-top: auto; background: rgba(255,253,249,0.5);">
-        Доставка еды: <a href="tel:+79788623719" style="color: #8b4513; font-weight: 800; text-decoration: none;">+7 (978) 862-37-19</a>
+    <div class="footer-contact">
+        Доставка еды: <a href="tel:+79788623719">+7 (978) 862-37-19</a>
     </div>
 
     <script>
         const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+        const CATEGORY_ORDER = ['Супы', 'Горячее', 'Гарниры', 'Салаты', 'Блины', 'Сезонные'];
         let selectedDay = 'today';
 
         function getTodayName() {
@@ -259,22 +323,24 @@
                 if (!response.ok) throw new Error('Ошибка загрузки');
                 const items = await response.json();
 
-                if (items.length === 0) {
+                if (!items.length) {
                     container.innerHTML = '<div class="loading">На этот день меню пока нет</div>';
                     return;
                 }
 
                 const grouped = groupByCategory(items);
-                const order = ['Супы', 'Горячее', 'Гарниры', 'Салаты', 'Блины', 'Сезонные'];
-                
-                const sortedKeys = Object.keys(grouped).sort(
-                    (a, b) => (order.indexOf(a) === -1 ? 99 : order.indexOf(a)) -
-                              (order.indexOf(b) === -1 ? 99 : order.indexOf(b))
-                );
+                const sortedKeys = Object.keys(grouped).sort((a, b) => {
+                    const idxA = CATEGORY_ORDER.indexOf(a);
+                    const idxB = CATEGORY_ORDER.indexOf(b);
+                    return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+                });
 
                 container.innerHTML = sortedKeys.map(cat => `
-                    <div class="category">
-                        <h2>${cat}</h2>
+                    <section class="category">
+                        <h2>
+                            <span>${cat}</span>
+                            <span class="category-count">${grouped[cat].length}</span>
+                        </h2>
                         <div class="items">
                             ${grouped[cat].map(item => `
                                 <div class="item">
@@ -283,9 +349,8 @@
                                 </div>
                             `).join('')}
                         </div>
-                    </div>
+                    </section>
                 `).join('');
-
             } catch (err) {
                 console.error(err);
                 container.innerHTML = '<div class="error">Не удалось загрузить меню.<br>Проверьте соединение.</div>';
@@ -307,7 +372,7 @@
 
         setupDayPicker();
         loadMenu();
-        setInterval(loadMenu, 3600000); // Раз в час
+        setInterval(loadMenu, 3600000);
     </script>
 </body>
 </html>
