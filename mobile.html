@@ -18,7 +18,7 @@
         }
 
         body {
-            padding: 10px 8px calc(88px + env(safe-area-inset-bottom));
+            padding: 10px 8px calc(92px + env(safe-area-inset-bottom));
             min-height: 100vh;
         }
 
@@ -116,20 +116,12 @@
             margin-bottom: 9px;
             font-size: 0.9rem;
             line-height: 1.3;
-            padding: 2px 3px;
-            border-radius: 4px;
-            user-select: none;
         }
 
-        .item.selected { background: rgba(141, 50, 38, 0.09); }
-
-        .item-mark {
-            width: 14px;
-            text-align: center;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: #8d3226;
-            flex-shrink: 0;
+        .item.has-qty {
+            background: rgba(141, 50, 38, 0.08);
+            padding: 3px 4px;
+            border-radius: 4px;
         }
 
         .item-name { flex: 1; }
@@ -138,6 +130,38 @@
             font-weight: 600;
             white-space: nowrap;
             font-size: 0.86rem;
+        }
+
+        .qty-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 4px;
+            flex-shrink: 0;
+        }
+
+        .qty-btn {
+            width: 24px;
+            height: 24px;
+            border: 1px solid #b8ad9c;
+            background: #f8f4ec;
+            color: #26221e;
+            font-size: 0.9rem;
+            border-radius: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-btn.minus { display: none; }
+        .item.has-qty .qty-btn.minus { display: inline-flex; }
+
+        .qty-num {
+            min-width: 14px;
+            text-align: center;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #8d3226;
         }
 
         .footer {
@@ -237,7 +261,7 @@
 
     <div class="summary-bar">
         <div class="summary-top">
-            <span id="summary-text">Выбрано: <strong>0</strong></span>
+            <span id="summary-text">Порций: <strong>0</strong></span>
             <span id="summary-total">Итого: <strong>0 ₽</strong></span>
         </div>
         <div class="summary-actions">
@@ -250,7 +274,7 @@
         const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
         const CATEGORY_ORDER = ['Супы', 'Горячее', 'Гарниры', 'Салаты', 'Блины', 'Сезонные'];
         let selectedDay = 'today';
-        const selectedMap = new Map();
+        const cart = new Map();
 
         const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         const getEffectiveDay = () => {
@@ -261,9 +285,22 @@
 
         function updateSummary() {
             let count = 0, sum = 0;
-            selectedMap.forEach(entry => { count += 1; sum += entry.price; });
-            document.getElementById('summary-text').innerHTML = `Выбрано: <strong>${count}</strong>`;
+            cart.forEach(e => { count += e.qty; sum += e.price * e.qty; });
+            document.getElementById('summary-text').innerHTML = `Порций: <strong>${count}</strong>`;
             document.getElementById('summary-total').innerHTML = `Итого: <strong>${sum.toFixed(0)} ₽</strong>`;
+        }
+
+        function setQty(key, name, price, qty, rowEl) {
+            if (qty <= 0) {
+                cart.delete(key);
+                rowEl.classList.remove('has-qty');
+                rowEl.querySelector('.qty-num').textContent = '';
+            } else {
+                cart.set(key, { name, price, qty });
+                rowEl.classList.add('has-qty');
+                rowEl.querySelector('.qty-num').textContent = qty;
+            }
+            updateSummary();
         }
 
         async function loadMenu() {
@@ -288,12 +325,16 @@
                         ${grouped[cat].map((it, idx) => {
                             const key = `${day}::${cat}::${it.name}::${idx}`;
                             const price = Number(it.price) || 0;
-                            const isSel = selectedMap.has(key);
+                            const qty = cart.get(key)?.qty || 0;
                             return `
-                                <div class="item ${isSel ? 'selected' : ''}" data-key="${escapeHtml(key)}" data-name="${escapeHtml(it.name)}" data-price="${price}">
-                                    <span class="item-mark">${isSel ? '✓' : ''}</span>
+                                <div class="item ${qty > 0 ? 'has-qty' : ''}" data-key="${escapeHtml(key)}" data-name="${escapeHtml(it.name)}" data-price="${price}">
                                     <span class="item-name">${escapeHtml(it.name)}</span>
                                     <span class="item-price">${price.toFixed(0)} ₽</span>
+                                    <span class="qty-box">
+                                        <button type="button" class="qty-btn minus">−</button>
+                                        <span class="qty-num">${qty > 0 ? qty : ''}</span>
+                                        <button type="button" class="qty-btn plus">+</button>
+                                    </span>
                                 </div>
                             `;
                         }).join('')}
@@ -301,21 +342,14 @@
                 `).join('');
 
                 container.querySelectorAll('.item').forEach(row => {
-                    row.addEventListener('click', () => {
-                        const key = row.dataset.key;
-                        const name = row.dataset.name;
-                        const price = Number(row.dataset.price) || 0;
-                        if (selectedMap.has(key)) {
-                            selectedMap.delete(key);
-                            row.classList.remove('selected');
-                            row.querySelector('.item-mark').textContent = '';
-                        } else {
-                            selectedMap.set(key, { name, price });
-                            row.classList.add('selected');
-                            row.querySelector('.item-mark').textContent = '✓';
-                        }
-                        updateSummary();
-                    });
+                    const key = row.dataset.key;
+                    const name = row.dataset.name;
+                    const price = Number(row.dataset.price) || 0;
+                    const cur = () => cart.get(key)?.qty || 0;
+
+                    row.querySelector('.item-name').addEventListener('click', () => setQty(key, name, price, cur() + 1, row));
+                    row.querySelector('.plus').addEventListener('click', () => setQty(key, name, price, cur() + 1, row));
+                    row.querySelector('.minus').addEventListener('click', () => setQty(key, name, price, cur() - 1, row));
                 });
             } catch {
                 container.innerHTML = '<div class="error">Не удалось загрузить меню.<br>Проверьте соединение.</div>';
@@ -326,26 +360,27 @@
             const day = getEffectiveDay();
             const lines = [`Заказ — Кафе Ашхане (${day}):`];
             let sum = 0;
-            selectedMap.forEach(entry => {
-                sum += entry.price;
-                lines.push(`• ${entry.name} — ${entry.price.toFixed(0)} ₽`);
+            cart.forEach(e => {
+                const lineSum = e.price * e.qty;
+                sum += lineSum;
+                lines.push(`• ${e.name} × ${e.qty} — ${lineSum.toFixed(0)} ₽`);
             });
             lines.push(`Итого: ${sum.toFixed(0)} ₽`);
             return lines.join('\n');
         }
 
         document.getElementById('clear-btn').addEventListener('click', () => {
-            selectedMap.clear();
-            document.querySelectorAll('#menu-container .item.selected').forEach(row => {
-                row.classList.remove('selected');
-                row.querySelector('.item-mark').textContent = '';
+            cart.clear();
+            document.querySelectorAll('#menu-container .item.has-qty').forEach(row => {
+                row.classList.remove('has-qty');
+                row.querySelector('.qty-num').textContent = '';
             });
             updateSummary();
         });
 
         document.getElementById('copy-btn').addEventListener('click', async () => {
             const btn = document.getElementById('copy-btn');
-            if (!selectedMap.size) {
+            if (!cart.size) {
                 btn.textContent = 'Выберите блюда';
                 setTimeout(() => (btn.textContent = 'Скопировать заказ'), 1400);
                 return;
