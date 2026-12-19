@@ -171,6 +171,7 @@
             text-align: center;
             font-size: 0.78rem;
             color: #6b6154;
+            line-height: 1.55;
         }
 
         .footer a {
@@ -236,7 +237,7 @@
 <body>
     <main class="sheet">
         <header class="masthead">
-            <div class="eyebrow">Симферополь • Домашняя кухня</div>
+            <div class="eyebrow">Симферополь • Кубанская ул., 16</div>
             <h1>Ашхане</h1>
             <div class="subtitle">Меню на <span id="day-badge">понедельник</span></div>
         </header>
@@ -255,6 +256,7 @@
         </div>
 
         <footer class="footer">
+            Кубанская ул., 16, Симферополь<br>
             Доставка обедов: <a href="tel:+79788623719">+7 (978) 862-37-19</a>
         </footer>
     </main>
@@ -273,6 +275,7 @@
     <script>
         const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
         const CATEGORY_ORDER = ['Супы', 'Горячее', 'Гарниры', 'Салаты', 'Блины', 'Сезонные'];
+        const ADDRESS = 'Кубанская ул., 16, Симферополь';
         let selectedDay = 'today';
         const cart = new Map();
 
@@ -358,7 +361,7 @@
 
         function buildOrderText() {
             const day = getEffectiveDay();
-            const lines = [`Заказ — Кафе Ашхане (${day}):`];
+            const lines = [`Заказ — Кафе Ашхане (${day}, ${ADDRESS}):`];
             let sum = 0;
             cart.forEach(e => {
                 const lineSum = e.price * e.qty;
@@ -366,6 +369,7 @@
                 lines.push(`• ${e.name} × ${e.qty} — ${lineSum.toFixed(0)} ₽`);
             });
             lines.push(`Итого: ${sum.toFixed(0)} ₽`);
+            lines.push('Тел.: +7 (978) 862-37-19');
             return lines.join('\n');
         }
 

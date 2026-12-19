@@ -15,7 +15,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=1200">
     <title>Кафе Ашхане в Симферополе | Доставка еды</title>
-    <meta name="description" content="Меню кафе Ашхане в Симферополе. Вкусная домашняя еда и быстрая доставка обедов. Тел: +7 (978) 862-37-19.">
+    <meta name="description" content="Меню кафе Ашхане в Симферополе — Кубанская ул., 16. Вкусная домашняя еда и быстрая доставка обедов. Тел: +7 (978) 862-37-19.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
@@ -223,6 +223,7 @@
             text-align: center;
             font-size: 0.82rem;
             color: #6b6154;
+            line-height: 1.6;
         }
 
         .footer a {
@@ -276,12 +277,24 @@
             border-color: #8d3226;
             color: #f8f4ec;
         }
+
+        .seo-text {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
     </style>
 </head>
 <body>
     <main class="sheet">
         <header class="masthead">
-            <div class="eyebrow">Симферополь • Домашняя кухня</div>
+            <div class="eyebrow">Симферополь • Кубанская ул., 16 • Домашняя кухня</div>
             <h1>Ашхане</h1>
             <div class="subtitle">Меню на <span id="day-badge">понедельник</span></div>
         </header>
@@ -300,9 +313,14 @@
         </div>
 
         <footer class="footer">
-            Доставка обедов по Симферополю: <a href="tel:+79788623719">+7 (978) 862-37-19</a>
+            Кубанская ул., 16, Симферополь • Доставка обедов: <a href="tel:+79788623719">+7 (978) 862-37-19</a>
         </footer>
     </main>
+
+    <div class="seo-text">
+        <h2>Кафе Ашхане в Симферополе</h2>
+        <p>Адрес: Кубанская ул., 16, Симферополь. Вкусная домашняя еда и быстрая доставка обедов. Телефон: +7 (978) 862-37-19.</p>
+    </div>
 
     <div class="summary-bar">
         <div class="summary-text" id="summary-text">Порций: <strong>0</strong> • Итого: <strong>0 ₽</strong></div>
@@ -315,6 +333,7 @@
     <script>
         const DAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
         const ORDER = ['Супы', 'Горячее', 'Гарниры', 'Салаты', 'Блины', 'Сезонные'];
+        const ADDRESS = 'Кубанская ул., 16, Симферополь';
         let selectedDay = 'today';
         const cart = new Map();
 
@@ -404,7 +423,7 @@
 
         function buildOrderText() {
             const day = getEffectiveDay();
-            const lines = [`Заказ — Кафе Ашхане (${day}):`];
+            const lines = [`Заказ — Кафе Ашхане (${day}, ${ADDRESS}):`];
             let sum = 0;
             cart.forEach(e => {
                 const lineSum = e.price * e.qty;
@@ -412,6 +431,7 @@
                 lines.push(`• ${e.name} × ${e.qty} — ${lineSum.toFixed(0)} ₽`);
             });
             lines.push(`Итого: ${sum.toFixed(0)} ₽`);
+            lines.push('Тел.: +7 (978) 862-37-19');
             return lines.join('\n');
         }
 
