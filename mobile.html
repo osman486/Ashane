@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ashane — Меню</title>
+  <title>Ашхане — Меню</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --paper: #f6f1e7;
-      --paper-edge: #ebe3d3;
-      --ink: #2c241e;
-      --muted: #76685d;
-      --rule: rgba(44, 36, 30, 0.14);
+      --paper: #f8f4ec;
+      --paper-edge: #e9e2d5;
+      --ink: #241f1b;
+      --muted: #76695e;
+      --rule: rgba(36, 31, 27, 0.16);
       --accent: #7a3e26;
     }
 
@@ -29,35 +29,46 @@
 
     .sheet {
       background: var(--paper);
-      padding: 22px 16px 26px;
-      box-shadow: 0 8px 24px rgba(44, 36, 30, 0.07);
+      padding: 24px 16px 28px;
     }
 
-    header {
-      border-bottom: 1px solid var(--rule);
-      padding-bottom: 12px;
+    .masthead {
+      text-align: center;
+      padding-bottom: 14px;
+    }
+
+    .kicker {
+      font-size: 0.66rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
 
     h1 {
-      margin: 0;
+      margin: 8px 0 4px;
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 2.05rem;
-      font-weight: 600;
+      font-size: 2.15rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
       line-height: 1;
-      letter-spacing: 0.03em;
+      text-transform: uppercase;
     }
 
-    .meta {
-      margin-top: 6px;
-      font-size: 0.8rem;
+    .subtitle {
+      margin: 0;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.05rem;
       color: var(--muted);
     }
 
     .days {
       display: flex;
-      gap: 6px;
+      gap: 14px;
       overflow-x: auto;
-      padding: 14px 0 6px;
+      padding: 12px 0;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
       scrollbar-width: none;
     }
 
@@ -65,37 +76,41 @@
 
     .day-btn {
       flex: 0 0 auto;
-      padding: 6px 11px;
-      border: 1px solid var(--rule);
+      padding: 2px 0;
+      border: 0;
       background: transparent;
-      color: var(--ink);
+      color: var(--muted);
       font-family: 'Lora', Georgia, serif;
-      font-size: 0.82rem;
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       cursor: pointer;
     }
 
     .day-btn.active {
-      background: var(--accent);
-      color: var(--paper);
-      border-color: var(--accent);
+      color: var(--ink);
+      border-bottom: 1.5px solid var(--ink);
     }
 
     .status {
-      font-size: 0.8rem;
+      text-align: center;
+      font-size: 0.78rem;
       font-style: italic;
       color: var(--muted);
-      margin: 8px 0 4px;
+      margin: 10px 0 4px;
     }
 
     .category-block {
-      margin-top: 24px;
+      margin-top: 22px;
     }
 
     .category-title {
       margin: 0 0 6px;
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       color: var(--accent);
       border-bottom: 1px solid var(--rule);
       padding-bottom: 4px;
@@ -103,9 +118,9 @@
 
     .menu-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-columns: minmax(0, 1fr) 74px 96px;
       align-items: center;
-      column-gap: 12px;
+      column-gap: 10px;
       padding: 10px 0;
       border-bottom: 1px solid var(--rule);
     }
@@ -133,41 +148,28 @@
     }
 
     .menu-qty {
-      display: inline-flex;
+      display: flex;
+      justify-content: center;
       align-items: center;
-      gap: 6px;
-      white-space: nowrap;
+      gap: 4px;
     }
 
     .menu-qty button {
-      width: 24px;
-      height: 24px;
-      border: 1px solid rgba(44, 36, 30, 0.25);
-      border-radius: 2px;
+      width: 25px;
+      height: 25px;
+      border: 1px solid var(--ink);
       background: transparent;
       color: var(--ink);
       font-family: 'Lora', Georgia, serif;
       font-size: 0.95rem;
-      line-height: 1;
       cursor: pointer;
     }
 
-    .menu-qty button:active {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .qty-val {
-      min-width: 16px;
+    .menu-qty span {
+      min-width: 18px;
       text-align: center;
       font-size: 0.88rem;
       font-variant-numeric: tabular-nums;
-      color: var(--muted);
-    }
-
-    .qty-val.active {
-      color: var(--accent);
-      font-weight: 600;
     }
 
     .order-bar {
@@ -181,8 +183,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      box-shadow: 0 8px 24px rgba(44, 36, 30, 0.22);
+      gap: 8px;
     }
 
     .order-summary {
@@ -197,7 +198,7 @@
 
     .order-actions button {
       padding: 7px 10px;
-      border: 1px solid rgba(246, 241, 231, 0.45);
+      border: 1px solid var(--paper);
       background: transparent;
       color: var(--paper);
       font-family: 'Lora', Georgia, serif;
@@ -208,16 +209,16 @@
     .order-actions button.primary {
       background: var(--paper);
       color: var(--ink);
-      border-color: var(--paper);
       font-weight: 600;
     }
   </style>
 </head>
 <body>
   <main class="sheet">
-    <header>
-      <h1>Ashane</h1>
-      <div class="meta">Кубанская ул., 16, Симферополь · +7 (978) 862-37-19</div>
+    <header class="masthead">
+      <div class="kicker">Симферополь • Домашняя кухня</div>
+      <h1>Ашхане</h1>
+      <p class="subtitle" id="menu-subtitle">Меню на понедельник</p>
     </header>
 
     <nav class="days" id="days-nav" aria-label="Дни недели"></nav>
@@ -234,10 +235,24 @@
   </div>
 
   <script>
-    const DAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
-    const CATEGORY_ORDER = ['Салаты', 'Гарниры', 'Супы', 'Горячее', 'Блины', 'Сезонные'];
+    const WEEKDAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница'];
+    const GENITIVE_DAYS = {
+      'Понедельник': 'понедельник',
+      'Вторник': 'вторник',
+      'Среда': 'среду',
+      'Четверг': 'четверг',
+      'Пятница': 'пятницу'
+    };
+    const CATEGORY_ORDER = ['Супы', 'Горячее', 'Салаты', 'Гарниры', 'Блины', 'Сезонные'];
 
-    let currentDay = 'Понедельник';
+    function detectTodayWeekday() {
+      const day = new Date().getDay();
+      if (day >= 1 && day <= 5) return WEEKDAYS[day - 1];
+      return 'Понедельник';
+    }
+
+    let activeTab = 'today';
+    let currentDay = detectTodayWeekday();
     let currentItems = [];
     const cart = new Map();
 
@@ -251,13 +266,28 @@
       return `${item.category || 'Меню'}::${item.name}`;
     }
 
+    function updateSubtitle() {
+      const gen = GENITIVE_DAYS[currentDay] || currentDay.toLowerCase();
+      document.getElementById('menu-subtitle').textContent =
+        activeTab === 'today' ? `Меню на сегодня (${gen})` : `Меню на ${gen}`;
+    }
+
     function renderDays() {
       const nav = document.getElementById('days-nav');
-      nav.innerHTML = DAYS.map(day =>
-        `<button type="button" class="day-btn ${day === currentDay ? 'active' : ''}" data-day="${day}">${day.slice(0, 2)}</button>`
-      ).join('');
+      const buttons = [
+        `<button type="button" class="day-btn ${activeTab === 'today' ? 'active' : ''}" data-tab="today">Сегодня</button>`,
+        ...WEEKDAYS.map(day =>
+          `<button type="button" class="day-btn ${activeTab === day ? 'active' : ''}" data-tab="${day}">${day}</button>`
+        )
+      ];
+      nav.innerHTML = buttons.join('');
+
       nav.querySelectorAll('.day-btn').forEach(btn => {
-        btn.addEventListener('click', () => loadMenu(btn.dataset.day));
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          const targetDay = tab === 'today' ? detectTodayWeekday() : tab;
+          loadMenu(targetDay, tab);
+        });
       });
     }
 
@@ -299,7 +329,7 @@
               <div class="menu-item-price">${Number(item.price)} ₽</div>
               <div class="menu-qty">
                 <button type="button" class="qty-minus" aria-label="Уменьшить">−</button>
-                <span class="qty-val ${qty > 0 ? 'active' : ''}">${qty}</span>
+                <span>${qty}</span>
                 <button type="button" class="qty-plus" aria-label="Увеличить">+</button>
               </div>
             </div>
@@ -343,16 +373,19 @@
       document.getElementById('order-summary').textContent = `${totalQty} шт · ${totalSum} ₽`;
     }
 
-    async function loadMenu(day) {
-      currentDay = day;
-      document.getElementById('status-msg').textContent = `${day} — загрузка...`;
+    async function loadMenu(day, tab = activeTab) {
+      currentDay = WEEKDAYS.includes(day) ? day : 'Понедельник';
+      activeTab = tab;
+      updateSubtitle();
       renderDays();
+      document.getElementById('status-msg').textContent = `${currentDay} — загрузка...`;
+
       try {
-        const res = await fetch(`/api/menu/${encodeURIComponent(day)}?t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`/api/menu/${encodeURIComponent(currentDay)}?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         currentItems = Array.isArray(data) ? data : (data.items || []);
-        document.getElementById('status-msg').textContent = `${day} · позиций: ${currentItems.length}`;
+        document.getElementById('status-msg').textContent = `${currentDay} · позиций: ${currentItems.length}`;
       } catch (err) {
         currentItems = [];
         document.getElementById('status-msg').textContent = `Ошибка загрузки: ${err.message}`;
@@ -391,7 +424,7 @@
       }
     });
 
-    loadMenu(currentDay);
+    loadMenu(currentDay, 'today');
   </script>
 </body>
 </html>
