@@ -10,10 +10,10 @@
   <style>
     :root {
       --paper: #f6f1e7;
-      --paper-edge: #ebe3d3;
+      --paper-edge: #e5dccb;
       --ink: #2c241e;
-      --muted: #76685d;
-      --rule: rgba(44, 36, 30, 0.14);
+      --muted: #6c5f55;
+      --rule: rgba(44, 36, 30, 0.16);
       --accent: #7a3e26;
     }
 
@@ -21,8 +21,8 @@
 
     body {
       margin: 0;
-      padding: 36px 16px 84px;
-      background: var(--paper-edge);
+      padding: 32px 16px 88px;
+      background: radial-gradient(circle at top, #fbf8f2, var(--paper-edge));
       color: var(--ink);
       font-family: 'Lora', Georgia, serif;
     }
@@ -31,31 +31,32 @@
       max-width: 920px;
       margin: 0 auto;
       background: var(--paper);
-      padding: 44px 52px;
-      box-shadow: 0 12px 36px rgba(44, 36, 30, 0.08);
+      border: 1px solid var(--rule);
+      box-shadow: 0 18px 50px rgba(44, 36, 30, 0.1);
+      padding: 40px 48px;
     }
 
     header {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: flex-end;
       gap: 24px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--rule);
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--ink);
     }
 
     .brand h1 {
       margin: 0;
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 2.5rem;
+      font-size: 2.6rem;
       font-weight: 600;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       line-height: 1;
     }
 
     .brand p {
       margin: 8px 0 0;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       color: var(--muted);
     }
 
@@ -63,11 +64,11 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin: 22px 0 10px;
+      margin: 22px 0 12px;
     }
 
     .day-btn {
-      padding: 6px 14px;
+      padding: 7px 14px;
       border: 1px solid var(--rule);
       background: transparent;
       color: var(--ink);
@@ -77,44 +78,44 @@
     }
 
     .day-btn.active {
-      background: var(--accent);
+      background: var(--ink);
       color: var(--paper);
-      border-color: var(--accent);
+      border-color: var(--ink);
     }
 
     .status {
-      font-size: 0.85rem;
+      margin: 8px 0 18px;
+      font-size: 0.88rem;
       font-style: italic;
       color: var(--muted);
-      margin-bottom: 18px;
     }
 
     .category-block {
-      margin-top: 34px;
+      margin-top: 28px;
     }
 
     .category-title {
-      margin: 0 0 10px;
+      margin: 0 0 8px;
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.75rem;
-      font-weight: 500;
+      font-size: 1.65rem;
+      font-weight: 600;
       color: var(--accent);
-      padding-bottom: 6px;
       border-bottom: 1px solid var(--rule);
+      padding-bottom: 4px;
     }
 
     .menu-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
-      align-items: center;
-      column-gap: 26px;
-      padding: 12px 0;
+      grid-template-columns: minmax(0, 1fr) 110px 128px;
+      align-items: baseline;
+      column-gap: 18px;
+      padding: 11px 0;
       border-bottom: 1px solid var(--rule);
     }
 
     .menu-item-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.28rem;
+      font-size: 1.24rem;
       line-height: 1.25;
     }
 
@@ -129,47 +130,32 @@
     .menu-item-price {
       text-align: right;
       white-space: nowrap;
-      font-size: 0.98rem;
       font-variant-numeric: tabular-nums;
-      color: var(--ink);
     }
 
     .menu-qty {
-      display: inline-flex;
+      display: flex;
+      justify-content: center;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       white-space: nowrap;
     }
 
     .menu-qty button {
-      width: 26px;
-      height: 26px;
-      border: 1px solid rgba(44, 36, 30, 0.25);
-      border-radius: 2px;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--ink);
       background: transparent;
       color: var(--ink);
       font-family: 'Lora', Georgia, serif;
       font-size: 1rem;
-      line-height: 1;
       cursor: pointer;
     }
 
-    .menu-qty button:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .qty-val {
-      min-width: 18px;
+    .menu-qty span {
+      min-width: 22px;
       text-align: center;
-      font-size: 0.95rem;
       font-variant-numeric: tabular-nums;
-      color: var(--muted);
-    }
-
-    .qty-val.active {
-      color: var(--accent);
-      font-weight: 600;
     }
 
     .order-bar {
@@ -178,19 +164,18 @@
       bottom: 16px;
       transform: translateX(-50%);
       width: min(860px, calc(100% - 24px));
-      padding: 13px 22px;
+      padding: 14px 22px;
       background: var(--ink);
       color: var(--paper);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      box-shadow: 0 10px 28px rgba(44, 36, 30, 0.22);
+      box-shadow: 0 12px 32px rgba(44, 36, 30, 0.22);
     }
 
     .order-summary {
       font-variant-numeric: tabular-nums;
-      font-size: 0.96rem;
     }
 
     .order-actions {
@@ -199,8 +184,8 @@
     }
 
     .order-actions button {
-      padding: 8px 14px;
-      border: 1px solid rgba(246, 241, 231, 0.45);
+      padding: 9px 16px;
+      border: 1px solid var(--paper);
       background: transparent;
       color: var(--paper);
       font-family: 'Lora', Georgia, serif;
@@ -210,17 +195,13 @@
     .order-actions button.primary {
       background: var(--paper);
       color: var(--ink);
-      border-color: var(--paper);
       font-weight: 600;
     }
 
     @media (max-width: 640px) {
       .sheet { padding: 24px 18px; }
       header { flex-direction: column; align-items: flex-start; gap: 6px; }
-      .menu-row { column-gap: 12px; padding: 10px 0; }
-      .menu-item-title { font-size: 1.12rem; }
-      .menu-qty { gap: 6px; }
-      .menu-qty button { width: 24px; height: 24px; }
+      .menu-row { grid-template-columns: minmax(0, 1fr) 74px 96px; column-gap: 10px; }
       .order-bar { flex-direction: column; align-items: stretch; gap: 8px; }
       .order-actions button { flex: 1; }
     }
@@ -300,7 +281,7 @@
       const groups = groupByCategory(currentItems);
 
       if (!groups.length) {
-        root.innerHTML = '<p style="color: var(--muted);">Позиции за этот день не найдены.</p>';
+        root.innerHTML = '<p class="status">Позиции за этот день не найдены.</p>';
         return;
       }
 
@@ -317,7 +298,7 @@
               <div class="menu-item-price">${Number(item.price)} ₽</div>
               <div class="menu-qty">
                 <button type="button" class="qty-minus" aria-label="Уменьшить">−</button>
-                <span class="qty-val ${qty > 0 ? 'active' : ''}">${qty}</span>
+                <span class="qty-val">${qty}</span>
                 <button type="button" class="qty-plus" aria-label="Увеличить">+</button>
               </div>
             </div>
@@ -370,18 +351,14 @@
       renderDays();
 
       try {
-        const res = await fetch(`/api/menu/${encodeURIComponent(day)}?t=${Date.now()}`, {
-          cache: 'no-store'
-        });
+        const res = await fetch(`/api/menu/${encodeURIComponent(day)}?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         currentItems = Array.isArray(data) ? data : (data.items || []);
-        document.getElementById('status-msg').textContent =
-          `Позиций в меню: ${currentItems.length}`;
+        document.getElementById('status-msg').textContent = `Позиций в меню: ${currentItems.length}`;
       } catch (err) {
         currentItems = [];
-        document.getElementById('status-msg').textContent =
-          `Не удалось загрузить /api/menu/${day} (${err.message})`;
+        document.getElementById('status-msg').textContent = `Не удалось загрузить /api/menu/${day} (${err.message})`;
       }
 
       renderMenu();
