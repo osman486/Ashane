@@ -264,13 +264,13 @@
     const CATEGORY_ORDER = ['Супы', 'Горячее', 'Салаты', 'Гарниры', 'Блины', 'Сезонные'];
 
     function detectTodayWeekday() {
-      const day = new Date().getDay(); // 0=Вс, 1=Пн..5=Пт, 6=Сб
+      const day = new Date().getDay();
       if (day >= 1 && day <= 5) return WEEKDAYS[day - 1];
       return 'Понедельник';
     }
 
     const todayWeekday = detectTodayWeekday();
-    let activeTab = 'today'; // 'today' или название дня
+    let activeTab = 'today';
     let currentDay = todayWeekday;
     let currentItems = [];
     const cart = new Map();
