@@ -6,13 +6,14 @@
   <title>Ashane — Меню</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
   <style>
     :root {
       --paper: #f6f1e7;
+      --paper-edge: #ebe3d3;
       --ink: #2c241e;
-      --muted: #6c5f55;
-      --rule: rgba(44, 36, 30, 0.18);
+      --muted: #76685d;
+      --rule: rgba(44, 36, 30, 0.14);
       --accent: #7a3e26;
     }
 
@@ -20,27 +21,35 @@
 
     body {
       margin: 0;
-      padding: 14px 14px 92px;
-      background: var(--paper);
+      padding: 12px 10px 92px;
+      background: var(--paper-edge);
       color: var(--ink);
       font-family: 'Lora', Georgia, serif;
     }
 
+    .sheet {
+      background: var(--paper);
+      padding: 22px 16px 26px;
+      box-shadow: 0 8px 24px rgba(44, 36, 30, 0.07);
+    }
+
     header {
-      border-bottom: 2px solid var(--ink);
-      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 12px;
     }
 
     h1 {
       margin: 0;
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 2rem;
+      font-size: 2.05rem;
+      font-weight: 600;
       line-height: 1;
+      letter-spacing: 0.03em;
     }
 
     .meta {
       margin-top: 6px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
     }
 
@@ -48,62 +57,62 @@
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding: 12px 0;
+      padding: 14px 0 6px;
       scrollbar-width: none;
     }
 
+    .days::-webkit-scrollbar { display: none; }
+
     .day-btn {
       flex: 0 0 auto;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border: 1px solid var(--rule);
       background: transparent;
       color: var(--ink);
       font-family: 'Lora', Georgia, serif;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
+      cursor: pointer;
     }
 
     .day-btn.active {
-      background: var(--ink);
+      background: var(--accent);
       color: var(--paper);
-      border-color: var(--ink);
+      border-color: var(--accent);
+    }
+
+    .status {
+      font-size: 0.8rem;
+      font-style: italic;
+      color: var(--muted);
+      margin: 8px 0 4px;
+    }
+
+    .category-block {
+      margin-top: 24px;
     }
 
     .category-title {
-      margin: 20px 0 6px;
+      margin: 0 0 6px;
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.4rem;
+      font-size: 1.5rem;
+      font-weight: 500;
       color: var(--accent);
       border-bottom: 1px solid var(--rule);
-      padding-bottom: 2px;
+      padding-bottom: 4px;
     }
 
-    .menu-head,
     .menu-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 74px 96px;
+      grid-template-columns: minmax(0, 1fr) auto auto;
       align-items: center;
-      column-gap: 8px;
-    }
-
-    .menu-head {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding: 6px 0;
-      border-bottom: 1px solid var(--ink);
-    }
-
-    .menu-head .col-price { text-align: right; }
-    .menu-head .col-qty { text-align: center; }
-
-    .menu-row {
-      padding: 9px 0;
+      column-gap: 12px;
+      padding: 10px 0;
       border-bottom: 1px solid var(--rule);
     }
 
     .menu-item-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.08rem;
+      font-size: 1.15rem;
       line-height: 1.2;
     }
 
@@ -113,6 +122,7 @@
       font-style: italic;
       font-size: 0.76rem;
       color: var(--muted);
+      margin-top: 2px;
     }
 
     .menu-item-price {
@@ -123,65 +133,104 @@
     }
 
     .menu-qty {
-      display: flex;
-      justify-content: center;
+      display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
+      white-space: nowrap;
     }
 
     .menu-qty button {
-      width: 26px;
-      height: 26px;
-      border: 1px solid var(--ink);
+      width: 24px;
+      height: 24px;
+      border: 1px solid rgba(44, 36, 30, 0.25);
+      border-radius: 2px;
       background: transparent;
       color: var(--ink);
+      font-family: 'Lora', Georgia, serif;
       font-size: 0.95rem;
+      line-height: 1;
+      cursor: pointer;
     }
 
-    .menu-qty span {
-      min-width: 18px;
+    .menu-qty button:active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .qty-val {
+      min-width: 16px;
       text-align: center;
       font-size: 0.88rem;
       font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    .qty-val.active {
+      color: var(--accent);
+      font-weight: 600;
     }
 
     .order-bar {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
       padding: 10px 14px;
       background: var(--ink);
       color: var(--paper);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(44, 36, 30, 0.22);
     }
 
-    .order-bar button {
-      padding: 8px 12px;
-      border: 1px solid var(--paper);
+    .order-summary {
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .order-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .order-actions button {
+      padding: 7px 10px;
+      border: 1px solid rgba(246, 241, 231, 0.45);
+      background: transparent;
+      color: var(--paper);
+      font-family: 'Lora', Georgia, serif;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .order-actions button.primary {
       background: var(--paper);
       color: var(--ink);
-      font-family: 'Lora', Georgia, serif;
+      border-color: var(--paper);
       font-weight: 600;
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Ashane</h1>
-    <div class="meta">Кубанская ул., 16, Симферополь · +7 (978) 862-37-19</div>
-  </header>
+  <main class="sheet">
+    <header>
+      <h1>Ashane</h1>
+      <div class="meta">Кубанская ул., 16, Симферополь · +7 (978) 862-37-19</div>
+    </header>
 
-  <nav class="days" id="days-nav"></nav>
-  <div id="status-msg" class="meta">Загрузка...</div>
-  <main id="menu-root"></main>
+    <nav class="days" id="days-nav" aria-label="Дни недели"></nav>
+    <div id="status-msg" class="status">Загрузка...</div>
+    <section id="menu-root"></section>
+  </main>
 
   <div class="order-bar">
-    <span id="order-summary">0 шт · 0 ₽</span>
-    <button type="button" id="copy-order">Копировать</button>
+    <span class="order-summary" id="order-summary">0 шт · 0 ₽</span>
+    <div class="order-actions">
+      <button type="button" id="clear-order">Сброс</button>
+      <button type="button" class="primary" id="copy-order">Копировать</button>
+    </div>
   </div>
 
   <script>
@@ -233,6 +282,11 @@
       const root = document.getElementById('menu-root');
       const groups = groupByCategory(currentItems);
 
+      if (!groups.length) {
+        root.innerHTML = '<p class="status">Позиции за этот день не найдены.</p>';
+        return;
+      }
+
       root.innerHTML = groups.map(([category, items]) => {
         const rows = items.map(item => {
           const key = itemKey(item);
@@ -244,22 +298,19 @@
               <div class="menu-item-title">${title}${portionHtml}</div>
               <div class="menu-item-price">${Number(item.price)} ₽</div>
               <div class="menu-qty">
-                <button type="button" class="qty-minus">−</button>
-                <span>${qty}</span>
-                <button type="button" class="qty-plus">+</button>
+                <button type="button" class="qty-minus" aria-label="Уменьшить">−</button>
+                <span class="qty-val ${qty > 0 ? 'active' : ''}">${qty}</span>
+                <button type="button" class="qty-plus" aria-label="Увеличить">+</button>
               </div>
             </div>
           `;
         }).join('');
 
         return `
-          <h2 class="category-title">${category}</h2>
-          <div class="menu-head">
-            <div>Позиция</div>
-            <div class="col-price">Цена</div>
-            <div class="col-qty">Кол-во</div>
+          <div class="category-block">
+            <h2 class="category-title">${category}</h2>
+            ${rows}
           </div>
-          ${rows}
         `;
       }).join('');
 
@@ -309,6 +360,12 @@
       renderMenu();
       renderSummary();
     }
+
+    document.getElementById('clear-order').addEventListener('click', () => {
+      cart.clear();
+      renderMenu();
+      renderSummary();
+    });
 
     document.getElementById('copy-order').addEventListener('click', async () => {
       if (!cart.size) return;
