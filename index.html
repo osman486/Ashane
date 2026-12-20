@@ -145,6 +145,15 @@
             user-select: none;
         }
 
+        .item-portion {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 0.96rem;
+            color: #7c7265;
+            margin-left: 6px;
+            white-space: nowrap;
+        }
+
         .item-dots {
             flex: 1;
             border-bottom: 1px dotted #b9ae9d;
@@ -344,6 +353,19 @@
             return (d === 'Суббота' || d === 'Воскресенье') ? 'Понедельник' : d;
         };
 
+        function parseDishName(rawName) {
+            const str = String(rawName ?? '').trim();
+            const match = str.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+            if (!match) return { title: str, portion: '' };
+            return { title: match[1].trim(), portion: match[2].trim() };
+        }
+
+        function renderDishTitle(rawName) {
+            const { title, portion } = parseDishName(rawName);
+            const portionHtml = portion ? ` <em class="item-portion">${escapeHtml(portion)}</em>` : '';
+            return `${escapeHtml(title)}${portionHtml}`;
+        }
+
         function updateSummary() {
             let count = 0;
             let sum = 0;
@@ -392,7 +414,7 @@
                             const qty = cart.get(key)?.qty || 0;
                             return `
                                 <div class="item ${qty > 0 ? 'has-qty' : ''}" data-key="${escapeHtml(key)}" data-name="${escapeHtml(it.name)}" data-price="${price}">
-                                    <span class="item-name">${escapeHtml(it.name)}</span>
+                                    <span class="item-name">${renderDishTitle(it.name)}</span>
                                     <span class="item-dots"></span>
                                     <span class="item-price">${price.toFixed(0)} ₽</span>
                                     <span class="qty-box">
@@ -425,11 +447,16 @@
             const day = getEffectiveDay();
             const lines = [`Заказ — Кафе Ашхане (${day}, ${ADDRESS}):`];
             let sum = 0;
+
             cart.forEach(e => {
                 const lineSum = e.price * e.qty;
                 sum += lineSum;
-                lines.push(`• ${e.name} × ${e.qty} — ${lineSum.toFixed(0)} ₽`);
+                const { title, portion } = parseDishName(e.name);
+                const label = portion ? `${title} [${portion}]` : title;
+                const qtySuffix = e.qty > 1 ? ` — ${e.qty} порц.` : '';
+                lines.push(`• ${label}${qtySuffix} — ${lineSum.toFixed(0)} ₽`);
             });
+
             lines.push(`Итого: ${sum.toFixed(0)} ₽`);
             lines.push('Тел.: +7 (978) 862-37-19');
             return lines.join('\n');
