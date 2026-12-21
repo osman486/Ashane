@@ -1,83 +1,435 @@
-const express = require('express');
-const { Pool } = require('pg');
-const cors = require('cors');
-const path = require('path');
-
-const app = express();
-app.use(cors());
-
-const poolConfig = process.env.DATABASE_URL
-  ? {
-      connectionString: process.env.DATABASE_URL,
-      ssl: { rejectUnauthorized: false }
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Ashane — Меню</title>
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --card: #ffffff;
+      --text: #1b1b18;
+      --muted: #66655e;
+      --accent: #1f5c47;
+      --accent-soft: #e6f0ec;
+      --border: #e3e1da;
     }
-  : {
-      user: 'postgres',
-      host: 'localhost',
-      database: 'menuA',
-      password: process.env.PGPASSWORD || '',
-      port: 5432,
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 104px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(246, 245, 242, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .admin-link {
+      font-size: 13px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .days {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .days::-webkit-scrollbar { display: none; }
+
+    .day-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .day-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    main {
+      padding: 14px;
+    }
+
+    .category-title {
+      margin: 16px 0 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .category-title:first-child { margin-top: 2px; }
+
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .item-name {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .item-price {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty-val {
+      min-width: 18px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .status {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+      font-size: 14px;
+    }
+
+    .cart-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      background: var(--text);
+      color: #fff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .cart-summary {
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .cart-summary strong {
+      font-size: 16px;
+      display: block;
+    }
+
+    .cart-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .copy-btn {
+      background: #fff;
+      color: var(--text);
+    }
+
+    .clear-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 30;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <h1>Ashane — Меню</h1>
+      <a class="admin-link" href="/admin">Админка</a>
+    </div>
+    <div class="days" id="daysBar"></div>
+  </header>
+
+  <main id="menuContainer">
+    <div class="status">Загружаем меню...</div>
+  </main>
+
+  <div class="cart-bar" id="cartBar" hidden>
+    <div class="cart-summary">
+      <strong id="cartTotal">0 ₽</strong>
+      <span id="cartCount">0 позиций</span>
+    </div>
+    <div class="cart-actions">
+      <button class="action-btn clear-btn" id="clearCartBtn" type="button">Очистить</button>
+      <button class="action-btn copy-btn" id="copyOrderBtn" type="button">Скопировать</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница'];
+    let currentDay = DAYS[new Date().getDay() - 1] || 'Понедельник';
+    if (!DAYS.includes(currentDay)) currentDay = 'Понедельник';
+
+    const itemsById = new Map();
+    const cart = new Map(); // id -> qty
+
+    const daysBar = document.getElementById('daysBar');
+    const menuContainer = document.getElementById('menuContainer');
+    const cartBar = document.getElementById('cartBar');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const cartCountEl = document.getElementById('cartCount');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(text) {
+      toastEl.textContent = text;
+      toastEl.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    }
+
+    function formatPrice(val) {
+      const num = Number(val) || 0;
+      return `${num.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽`;
+    }
+
+    function renderDays() {
+      daysBar.innerHTML = '';
+      for (const day of DAYS) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `day-btn ${day === currentDay ? 'active' : ''}`;
+        btn.textContent = day;
+        btn.onclick = () => {
+          currentDay = day;
+          renderDays();
+          loadDayMenu(day);
+        };
+        daysBar.appendChild(btn);
+      }
+    }
+
+    function updateCartBar() {
+      let total = 0;
+      let count = 0;
+
+      for (const [id, qty] of cart.entries()) {
+        const item = itemsById.get(id);
+        if (!item || qty <= 0) continue;
+        total += Number(item.price) * qty;
+        count += qty;
+      }
+
+      if (count === 0) {
+        cartBar.hidden = true;
+        return;
+      }
+
+      cartBar.hidden = false;
+      cartTotalEl.textContent = formatPrice(total);
+      cartCountEl.textContent = `${count} шт.`;
+    }
+
+    function changeQty(id, delta) {
+      const next = (cart.get(id) || 0) + delta;
+      if (next <= 0) cart.delete(id);
+      else cart.set(id, next);
+
+      const valEl = document.querySelector(`[data-qty-id="${id}"]`);
+      if (valEl) valEl.textContent = String(cart.get(id) || 0);
+      updateCartBar();
+    }
+
+    function renderMenu(rows) {
+      itemsById.clear();
+      if (!Array.isArray(rows) || rows.length === 0) {
+        menuContainer.innerHTML = '<div class="status">На этот день позиций пока нет</div>';
+        return;
+      }
+
+      const groups = new Map();
+      for (const row of rows) {
+        itemsById.set(row.id, row);
+        const cat = row.category || 'Основное';
+        if (!groups.has(cat)) groups.set(cat, []);
+        groups.get(cat).push(row);
+      }
+
+      menuContainer.innerHTML = '';
+      for (const [category, items] of groups.entries()) {
+        const title = document.createElement('div');
+        title.className = 'category-title';
+        title.textContent = category;
+        menuContainer.appendChild(title);
+
+        for (const item of items) {
+          const qty = cart.get(item.id) || 0;
+          const card = document.createElement('div');
+          card.className = 'item';
+
+          const info = document.createElement('div');
+          const name = document.createElement('div');
+          name.className = 'item-name';
+          name.textContent = item.name;
+          const price = document.createElement('div');
+          price.className = 'item-price';
+          price.textContent = formatPrice(item.price);
+          info.append(name, price);
+
+          const box = document.createElement('div');
+          box.className = 'qty-box';
+
+          const minus = document.createElement('button');
+          minus.type = 'button';
+          minus.className = 'qty-btn';
+          minus.textContent = '−';
+          minus.onclick = () => changeQty(item.id, -1);
+
+          const val = document.createElement('span');
+          val.className = 'qty-val';
+          val.dataset.qtyId = String(item.id);
+          val.textContent = String(qty);
+
+          const plus = document.createElement('button');
+          plus.type = 'button';
+          plus.className = 'qty-btn';
+          plus.textContent = '+';
+          plus.onclick = () => changeQty(item.id, 1);
+
+          box.append(minus, val, plus);
+          card.append(info, box);
+          menuContainer.appendChild(card);
+        }
+      }
+    }
+
+    async function loadDayMenu(day) {
+      menuContainer.innerHTML = '<div class="status">Загружаем меню...</div>';
+      try {
+        const res = await fetch(`/api/menu/${encodeURIComponent(day)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        renderMenu(rows);
+      } catch (err) {
+        menuContainer.innerHTML = '<div class="status">Не удалось загрузить меню. Попробуйте обновить страницу.</div>';
+      }
+    }
+
+    document.getElementById('clearCartBtn').onclick = () => {
+      cart.clear();
+      document.querySelectorAll('[data-qty-id]').forEach((el) => (el.textContent = '0'));
+      updateCartBar();
     };
 
-const pool = new Pool(poolConfig);
+    document.getElementById('copyOrderBtn').onclick = async () => {
+      const lines = [`Заказ (${currentDay}):`];
+      let total = 0;
 
-pool.query('SELECT 1')
-  .then(() => console.log('PostgreSQL подключён'))
-  .catch(err => console.error('PostgreSQL:', err.message));
+      for (const [id, qty] of cart.entries()) {
+        const item = itemsById.get(id);
+        if (!item || qty <= 0) continue;
+        const lineSum = Number(item.price) * qty;
+        total += lineSum;
+        lines.push(`• ${item.name} × ${qty} — ${formatPrice(lineSum)}`);
+      }
+      lines.push(`Итого: ${formatPrice(total)}`);
 
-app.get('/api/menu', async (req, res) => {
-  try {
-    const result = await pool.query(
-      `SELECT id, name, price, category, day_of_week
-       FROM menu_items
-       WHERE is_available = TRUE
-       ORDER BY
-         CASE day_of_week
-           WHEN 'Понедельник' THEN 1
-           WHEN 'Вторник' THEN 2
-           WHEN 'Среда' THEN 3
-           WHEN 'Четверг' THEN 4
-           WHEN 'Пятница' THEN 5
-           ELSE 6
-         END, category, name`
-    );
-    res.json(result.rows);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Ошибка сервера' });
-  }
-});
+      const text = lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Заказ скопирован');
+      } catch {
+        showToast('Не удалось скопировать');
+      }
+    };
 
-app.get('/api/menu/:day', async (req, res) => {
-  try {
-    const { day } = req.params;
-    const result = await pool.query(
-      `SELECT id, name, price, category
-       FROM menu_items
-       WHERE is_available = TRUE
-         AND (day_of_week = $1 OR day_of_week IS NULL)
-       ORDER BY category, name`,
-      [day]
-    );
-    res.json(result.rows);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Ошибка сервера' });
-  }
-});
-
-app.get('/', (req, res) => {
-  const ua = req.headers['user-agent'] || '';
-  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
-
-  if (isMobile) {
-    res.sendFile(path.join(__dirname, 'mobile.html'));
-  } else {
-    res.sendFile(path.join(__dirname, 'index.html'));
-  }
-});
-
-app.use(express.static(__dirname));
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, '0.0.0.0', () => console.log(`Сервер меню запущен на порту ${PORT}`));
+    renderDays();
+    loadDayMenu(currentDay);
+  </script>
+</body>
+</html>
