@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>АШХАНЕ — Меню</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%237a4b32'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' fill='%23faf7f2' font-family='Georgia,serif'%3E%D0%90%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --outer-bg: #e7e2d8;
@@ -216,6 +217,8 @@
       z-index: 30;
     }
 
+    .order-bar[hidden] { display: none; }
+
     .order-sum { font-size: 14px; line-height: 1.25; }
 
     .order-sum small {
@@ -390,16 +393,20 @@
         count += qty;
       }
       if (count === 0) {
+        orderTotalEl.textContent = '0 ₽';
+        orderCountEl.textContent = '0 позиций';
         orderBar.hidden = true;
+        orderBar.style.display = 'none';
         return;
       }
       orderBar.hidden = false;
+      orderBar.style.display = 'flex';
       orderTotalEl.textContent = formatRub(sum);
       orderCountEl.textContent = `${count} шт.`;
     }
 
     function syncAllQtyLabels() {
-      document.querySelectorAll('[data-qty]').forEach((el) => {
+      document.querySelectorAll('.step-qty, [data-qty]').forEach((el) => {
         const id = Number(el.dataset.qty);
         const key = itemsById.has(id) ? id : el.dataset.qty;
         el.textContent = String(cart.get(key) || 0);
@@ -490,8 +497,7 @@
         frag.appendChild(sec);
       }
 
-      menuRoot.innerHTML = '';
-      menuRoot.appendChild(frag);
+      menuRoot.replaceChildren(frag);
     }
 
     async function loadMenu(day) {
@@ -505,15 +511,22 @@
       }
     }
 
-    document.getElementById('clearOrder').onclick = (e) => {
-      e.preventDefault();
-      cart.clear();
-      updateOrderBar();
-      syncAllQtyLabels();
+    const clearBtn = document.getElementById('clearOrder');
+    const freshClearBtn = clearBtn.cloneNode(true);
+    clearBtn.replaceWith(freshClearBtn);
 
-      if (Array.isArray(lastRows) && lastRows.length > 0) {
+    freshClearBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      cart.clear();
+
+      if (lastRows.length > 0) {
+        menuRoot.replaceChildren();
         renderMenu(lastRows);
       }
+
+      syncAllQtyLabels();
+      updateOrderBar();
 
       requestAnimationFrame(() => {
         syncAllQtyLabels();
@@ -521,7 +534,7 @@
       });
 
       showToast('Заказ сброшен');
-    };
+    });
 
     document.getElementById('copyOrder').onclick = async () => {
       const lines = [`АШХАНЕ (ул. Кубанская, 16) — ${activeDay}:`];
