@@ -398,13 +398,20 @@
       orderCountEl.textContent = `${count} шт.`;
     }
 
+    function syncAllQtyLabels() {
+      document.querySelectorAll('[data-qty]').forEach((el) => {
+        const id = Number(el.dataset.qty);
+        const key = itemsById.has(id) ? id : el.dataset.qty;
+        el.textContent = String(cart.get(key) || 0);
+      });
+    }
+
     function changeQty(id, delta) {
       const next = (cart.get(id) || 0) + delta;
       if (next <= 0) cart.delete(id);
       else cart.set(id, next);
 
-      const el = document.querySelector(`[data-qty="${id}"]`);
-      if (el) el.textContent = String(cart.get(id) || 0);
+      syncAllQtyLabels();
       updateOrderBar();
     }
 
@@ -498,11 +505,21 @@
       }
     }
 
-    document.getElementById('clearOrder').onclick = () => {
+    document.getElementById('clearOrder').onclick = (e) => {
+      e.preventDefault();
       cart.clear();
-      document.querySelectorAll('[data-qty]').forEach((el) => (el.textContent = '0'));
-      renderMenu(lastRows);
       updateOrderBar();
+      syncAllQtyLabels();
+
+      if (Array.isArray(lastRows) && lastRows.length > 0) {
+        renderMenu(lastRows);
+      }
+
+      requestAnimationFrame(() => {
+        syncAllQtyLabels();
+        updateOrderBar();
+      });
+
       showToast('Заказ сброшен');
     };
 
