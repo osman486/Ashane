@@ -102,9 +102,7 @@
       font-weight: 600;
     }
 
-    .section {
-      margin-top: 22px;
-    }
+    .section { margin-top: 22px; }
 
     .section-title {
       margin: 0 0 10px;
@@ -126,10 +124,7 @@
       line-height: 1.35;
     }
 
-    .row-name {
-      flex: 0 1 auto;
-      min-width: 0;
-    }
+    .row-name { flex: 0 1 auto; min-width: 0; }
 
     .row-dots {
       flex: 1 1 auto;
@@ -221,10 +216,7 @@
       z-index: 30;
     }
 
-    .order-sum {
-      font-size: 14px;
-      line-height: 1.25;
-    }
+    .order-sum { font-size: 14px; line-height: 1.25; }
 
     .order-sum small {
       display: block;
@@ -233,10 +225,7 @@
       color: var(--muted);
     }
 
-    .order-btns {
-      display: flex;
-      gap: 6px;
-    }
+    .order-btns { display: flex; gap: 6px; }
 
     .btn {
       border: 1px solid var(--ink);
@@ -318,6 +307,15 @@
       ...WEEKDAYS.map((d) => ({ key: d, label: d })),
     ];
 
+    const CATEGORY_ORDER = [
+      'супы',
+      'горячее',
+      'гарниры',
+      'салаты',
+      'сезонное',
+      'блины',
+    ];
+
     const jsDay = new Date().getDay();
     const todayDay = WEEKDAYS[jsDay - 1] || 'Понедельник';
 
@@ -345,6 +343,19 @@
     function formatRub(val) {
       const n = Number(val) || 0;
       return `${Math.round(n * 100) / 100} ₽`;
+    }
+
+    function getCategoryRank(category) {
+      const normalized = String(category || '').trim().toLowerCase();
+      const idx = CATEGORY_ORDER.indexOf(normalized);
+      if (idx !== -1) return idx;
+      if (normalized.includes('суп')) return 0;
+      if (normalized.includes('горяч')) return 1;
+      if (normalized.includes('гарнир')) return 2;
+      if (normalized.includes('салат')) return 3;
+      if (normalized.includes('сезон')) return 4;
+      if (normalized.includes('блин')) return 5;
+      return CATEGORY_ORDER.length;
     }
 
     function renderTabs() {
@@ -403,16 +414,21 @@
         return;
       }
 
-      const groups = new Map();
+      const groupsMap = new Map();
       for (const row of rows) {
         itemsById.set(row.id, row);
         const cat = (row.category || 'Основное').trim();
-        if (!groups.has(cat)) groups.set(cat, []);
-        groups.get(cat).push(row);
+        if (!groupsMap.has(cat)) groupsMap.set(cat, []);
+        groupsMap.get(cat).push(row);
       }
 
-      menuRoot.innerHTML = '';
-      for (const [category, items] of groups.entries()) {
+      const entries = Array.from(groupsMap.entries()).sort(([a], [b]) => {
+        const diff = getCategoryRank(a) - getCategoryRank(b);
+        return diff !== 0 ? diff : a.localeCompare(b, 'ru');
+      });
+
+      const frag = document.createDocumentFragment();
+      for (const [category, items] of entries) {
         const sec = document.createElement('section');
         sec.className = 'section';
 
@@ -462,8 +478,11 @@
           sec.appendChild(row);
         }
 
-        menuRoot.appendChild(sec);
+        frag.appendChild(sec);
       }
+
+      menuRoot.innerHTML = '';
+      menuRoot.appendChild(frag);
     }
 
     async function loadMenu(day) {
