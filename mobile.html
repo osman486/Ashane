@@ -3,276 +3,281 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Ashane — Журнал меню</title>
+  <title>АШХАНЕ — Меню</title>
   <style>
     :root {
-      --bg: #11100e;
-      --surface: #191714;
-      --surface-2: #221f1b;
-      --ink: #f3ede2;
-      --muted: #a89f91;
-      --gold: #d4a857;
-      --gold-soft: rgba(212, 168, 87, 0.14);
-      --line: rgba(243, 237, 226, 0.12);
+      --outer-bg: #e7e2d8;
+      --paper: #faf7f2;
+      --ink: #2b2622;
+      --muted: #7c7369;
+      --accent: #7a4b32;
+      --rule: rgba(43, 38, 34, 0.16);
+      --dot: rgba(43, 38, 34, 0.25);
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      background: var(--bg);
+      background: var(--outer-bg);
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 112px;
+      font-family: Georgia, "Times New Roman", serif;
+      padding: 12px 10px 108px;
       -webkit-font-smoothing: antialiased;
     }
 
-    .masthead {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(17, 16, 14, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 16px 10px;
+    .sheet {
+      max-width: 540px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid rgba(43, 38, 34, 0.14);
+      box-shadow: 0 10px 30px rgba(43, 38, 34, 0.08);
+      padding: 22px 16px 26px;
     }
 
-    .masthead-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 8px;
-      margin-bottom: 10px;
+    .masthead {
+      text-align: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--ink);
     }
 
     .kicker {
-      font-size: 10px;
-      letter-spacing: 0.18em;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 9.5px;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: var(--gold);
-      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
 
     .brand {
-      margin: 2px 0 0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 24px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      line-height: 1.05;
-    }
-
-    .admin-link {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 12px;
-      letter-spacing: 0.08em;
+      margin: 0;
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      border: 1px solid var(--line);
-      padding: 6px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
+      line-height: 1.1;
     }
 
-    .days {
+    .subtitle {
+      margin: 6px 0 0;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .days-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: var(--paper);
+      border-bottom: 1px solid var(--rule);
+      margin: 0 -16px;
+      padding: 10px 12px;
       display: flex;
-      gap: 6px;
+      gap: 10px;
       overflow-x: auto;
       scrollbar-width: none;
     }
 
-    .days::-webkit-scrollbar { display: none; }
+    .days-wrap::-webkit-scrollbar { display: none; }
 
-    .day-btn {
+    .day-tab {
       flex: 0 0 auto;
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-    }
-
-    .day-btn.active {
-      background: var(--gold);
-      border-color: var(--gold);
-      color: #14110c;
-      font-weight: 700;
-    }
-
-    .issue-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 16px 4px;
-      font-size: 11px;
+      background: none;
+      border: 0;
+      border-bottom: 1.5px solid transparent;
+      padding: 4px 2px 6px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 10.5px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--muted);
+      cursor: pointer;
     }
 
-    main {
-      padding: 6px 16px 16px;
+    .day-tab.active {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+      font-weight: 600;
     }
 
-    .section-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 20px 0 10px;
+    .section {
+      margin-top: 22px;
     }
 
-    .section-head h2 {
-      margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 19px;
+    .section-title {
+      margin: 0 0 10px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 14px;
       font-weight: 400;
-      color: var(--ink);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
     }
 
-    .section-head::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--line);
-    }
-
-    .dish {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 13px 14px;
-      margin-bottom: 10px;
+    .row {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      align-items: baseline;
+      gap: 8px;
+      padding: 7px 0;
+      font-size: 14.5px;
+      line-height: 1.35;
     }
 
-    .dish-title {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 16px;
-      line-height: 1.25;
-      color: var(--ink);
+    .row-name {
+      flex: 0 1 auto;
+      min-width: 0;
     }
 
-    .dish-price {
-      margin-top: 4px;
-      font-size: 13px;
-      color: var(--gold);
+    .row-dots {
+      flex: 1 1 auto;
+      border-bottom: 1px dotted var(--dot);
+      transform: translateY(-3px);
+      min-width: 12px;
+    }
+
+    .row-price {
+      white-space: nowrap;
       font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      font-size: 14px;
     }
 
     .stepper {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 5px;
+      margin-left: 4px;
       flex-shrink: 0;
     }
 
     .step-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--rule);
+      background: transparent;
       color: var(--ink);
-      font-size: 17px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
       line-height: 1;
       cursor: pointer;
+      padding: 0;
     }
 
-    .step-btn.plus {
-      background: var(--gold-soft);
-      border-color: rgba(212, 168, 87, 0.45);
-      color: var(--gold);
+    .step-btn.add {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
-    .step-val {
-      min-width: 18px;
+    .step-qty {
+      min-width: 14px;
       text-align: center;
-      font-size: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12px;
       font-variant-numeric: tabular-nums;
     }
 
     .status {
       text-align: center;
       color: var(--muted);
-      padding: 36px 12px;
-      font-family: Georgia, "Times New Roman", serif;
       font-style: italic;
+      padding: 36px 8px;
+      font-size: 14px;
     }
 
-    .order-dock {
+    .footer-note {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .footer-note a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .admin-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .order-bar {
       position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      z-index: 30;
-      background: rgba(25, 23, 20, 0.96);
-      border: 1px solid rgba(212, 168, 87, 0.35);
-      border-radius: 18px;
-      padding: 12px 14px;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      max-width: 540px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      box-shadow: 0 8px 24px rgba(43, 38, 34, 0.18);
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      z-index: 30;
     }
 
-    .order-total {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 18px;
-      color: var(--gold);
+    .order-sum {
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .order-sum small {
       display: block;
-    }
-
-    .order-meta {
-      font-size: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
       color: var(--muted);
     }
 
-    .dock-actions {
+    .order-btns {
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
 
-    .dock-btn {
-      border-radius: 999px;
-      padding: 9px 13px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      border: 1px solid var(--line);
-    }
-
-    .dock-clear {
+    .btn {
+      border: 1px solid var(--ink);
       background: transparent;
-      color: var(--muted);
+      color: var(--ink);
+      padding: 7px 11px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
     }
 
-    .dock-copy {
-      background: var(--gold);
-      border-color: var(--gold);
-      color: #14110c;
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--paper);
     }
 
     .toast {
       position: fixed;
-      top: 108px;
+      top: 56px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--gold);
-      color: #14110c;
-      font-weight: 700;
-      font-size: 12px;
-      padding: 7px 14px;
-      border-radius: 999px;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 6px 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
@@ -283,85 +288,96 @@
   </style>
 </head>
 <body>
-  <header class="masthead">
-    <div class="masthead-top">
-      <div>
-        <div class="kicker">Выпуск дня</div>
-        <h1 class="brand">Ashane</h1>
-      </div>
-      <a class="admin-link" href="/admin">Редактор</a>
-    </div>
-    <nav class="days" id="daysBar" aria-label="Дни недели"></nav>
-  </header>
+  <div class="sheet">
+    <header class="masthead">
+      <div class="kicker">Симферополь • Домашняя кухня</div>
+      <h1 class="brand">Ашхане</h1>
+      <p class="subtitle" id="subtitle">Меню на понедельник</p>
+    </header>
 
-  <div class="issue-bar">
-    <span id="issueDay">Понедельник</span>
-    <span>Актуальный прайс</span>
+    <nav class="days-wrap" id="daysBar" aria-label="Дни недели"></nav>
+
+    <main id="menuRoot">
+      <div class="status">Загружаем меню…</div>
+    </main>
+
+    <footer class="footer-note">
+      Доставка обедов по Симферополю: <a href="tel:+79788623719">+7 (978) 862-37-19</a>
+      <div><a class="admin-link" href="/admin">Редактировать цены</a></div>
+    </footer>
   </div>
 
-  <main id="menuContainer">
-    <div class="status">Верстаем меню…</div>
-  </main>
-
-  <div class="order-dock" id="orderDock" hidden>
-    <div>
-      <strong class="order-total" id="orderTotal">0 ₽</strong>
-      <span class="order-meta" id="orderMeta">0 позиций</span>
+  <div class="order-bar" id="orderBar" hidden>
+    <div class="order-sum">
+      <span id="orderTotal">0 ₽</span>
+      <small id="orderCount">0 позиций</small>
     </div>
-    <div class="dock-actions">
-      <button class="dock-btn dock-clear" id="clearBtn" type="button">Сброс</button>
-      <button class="dock-btn dock-copy" id="copyBtn" type="button">Копировать</button>
+    <div class="order-btns">
+      <button class="btn" id="clearOrder" type="button">Сброс</button>
+      <button class="btn primary" id="copyOrder" type="button">Копировать</button>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    const DAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница'];
-    const todayName = DAYS[new Date().getDay() - 1];
-    let currentDay = DAYS.includes(todayName) ? todayName : 'Понедельник';
+    const WEEKDAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница'];
+    const TABS = [
+      { key: 'TODAY', label: 'Сегодня' },
+      ...WEEKDAYS.map((d) => ({ key: d, label: d })),
+    ];
+
+    const jsDay = new Date().getDay();
+    const todayDay = WEEKDAYS[jsDay - 1] || 'Понедельник';
+
+    let activeTab = 'TODAY';
+    let activeDay = todayDay;
 
     const itemsById = new Map();
     const cart = new Map();
 
     const daysBar = document.getElementById('daysBar');
-    const issueDay = document.getElementById('issueDay');
-    const menuContainer = document.getElementById('menuContainer');
-    const orderDock = document.getElementById('orderDock');
-    const orderTotal = document.getElementById('orderTotal');
-    const orderMeta = document.getElementById('orderMeta');
-    const toast = document.getElementById('toast');
+    const subtitleEl = document.getElementById('subtitle');
+    const menuRoot = document.getElementById('menuRoot');
+    const orderBar = document.getElementById('orderBar');
+    const orderTotalEl = document.getElementById('orderTotal');
+    const orderCountEl = document.getElementById('orderCount');
+    const toastEl = document.getElementById('toast');
 
-    function notify(msg) {
-      toast.textContent = msg;
-      toast.classList.add('show');
-      clearTimeout(notify._t);
-      notify._t = setTimeout(() => toast.classList.remove('show'), 1700);
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1600);
     }
 
-    function fmtPrice(value) {
-      const n = Number(value) || 0;
-      return `${n.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽`;
+    function formatRub(val) {
+      const n = Number(val) || 0;
+      return `${Math.round(n * 100) / 100} ₽`;
     }
 
-    function renderDays() {
-      issueDay.textContent = currentDay;
+    function renderTabs() {
       daysBar.innerHTML = '';
-      for (const day of DAYS) {
+      for (const tab of TABS) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `day-btn ${day === currentDay ? 'active' : ''}`;
-        btn.textContent = day;
+        btn.className = `day-tab ${tab.key === activeTab ? 'active' : ''}`;
+        btn.textContent = tab.label;
         btn.onclick = () => {
-          currentDay = day;
-          renderDays();
-          loadMenu(day);
+          activeTab = tab.key;
+          activeDay = tab.key === 'TODAY' ? todayDay : tab.key;
+          subtitleEl.textContent =
+            tab.key === 'TODAY'
+              ? `Меню на сегодня (${activeDay.toLowerCase()})`
+              : `Меню на ${activeDay.toLowerCase()}`;
+          renderTabs();
+          loadMenu(activeDay);
         };
         daysBar.appendChild(btn);
       }
     }
 
-    function updateDock() {
+    function updateOrderBar() {
       let sum = 0;
       let count = 0;
       for (const [id, qty] of cart.entries()) {
@@ -371,12 +387,12 @@
         count += qty;
       }
       if (count === 0) {
-        orderDock.hidden = true;
+        orderBar.hidden = true;
         return;
       }
-      orderDock.hidden = false;
-      orderTotal.textContent = fmtPrice(sum);
-      orderMeta.textContent = `${count} шт.`;
+      orderBar.hidden = false;
+      orderTotalEl.textContent = formatRub(sum);
+      orderCountEl.textContent = `${count} шт.`;
     }
 
     function changeQty(id, delta) {
@@ -386,48 +402,51 @@
 
       const el = document.querySelector(`[data-qty="${id}"]`);
       if (el) el.textContent = String(cart.get(id) || 0);
-      updateDock();
+      updateOrderBar();
     }
 
     function renderMenu(rows) {
       itemsById.clear();
       if (!Array.isArray(rows) || rows.length === 0) {
-        menuContainer.innerHTML = '<div class="status">На этот день позиций нет</div>';
+        menuRoot.innerHTML = '<div class="status">На этот день позиций нет</div>';
         return;
       }
 
       const groups = new Map();
       for (const row of rows) {
         itemsById.set(row.id, row);
-        const cat = row.category || 'Основное';
+        const cat = (row.category || 'Основное').trim();
         if (!groups.has(cat)) groups.set(cat, []);
         groups.get(cat).push(row);
       }
 
-      menuContainer.innerHTML = '';
+      menuRoot.innerHTML = '';
       for (const [category, items] of groups.entries()) {
-        const head = document.createElement('div');
-        head.className = 'section-head';
+        const sec = document.createElement('section');
+        sec.className = 'section';
+
         const h2 = document.createElement('h2');
+        h2.className = 'section-title';
         h2.textContent = category;
-        head.appendChild(h2);
-        menuContainer.appendChild(head);
+        sec.appendChild(h2);
 
         for (const item of items) {
           const qty = cart.get(item.id) || 0;
-          const card = document.createElement('article');
-          card.className = 'dish';
+          const row = document.createElement('div');
+          row.className = 'row';
 
-          const info = document.createElement('div');
-          const title = document.createElement('div');
-          title.className = 'dish-title';
-          title.textContent = item.name;
-          const price = document.createElement('div');
-          price.className = 'dish-price';
-          price.textContent = fmtPrice(item.price);
-          info.append(title, price);
+          const name = document.createElement('span');
+          name.className = 'row-name';
+          name.textContent = item.name;
 
-          const stepper = document.createElement('div');
+          const dots = document.createElement('span');
+          dots.className = 'row-dots';
+
+          const price = document.createElement('span');
+          price.className = 'row-price';
+          price.textContent = formatRub(item.price);
+
+          const stepper = document.createElement('span');
           stepper.className = 'stepper';
 
           const minus = document.createElement('button');
@@ -437,61 +456,64 @@
           minus.onclick = () => changeQty(item.id, -1);
 
           const val = document.createElement('span');
-          val.className = 'step-val';
+          val.className = 'step-qty';
           val.dataset.qty = String(item.id);
           val.textContent = String(qty);
 
           const plus = document.createElement('button');
           plus.type = 'button';
-          plus.className = 'step-btn plus';
+          plus.className = 'step-btn add';
           plus.textContent = '+';
           plus.onclick = () => changeQty(item.id, 1);
 
           stepper.append(minus, val, plus);
-          card.append(info, stepper);
-          menuContainer.appendChild(card);
+          row.append(name, dots, price, stepper);
+          sec.appendChild(row);
         }
+
+        menuRoot.appendChild(sec);
       }
     }
 
     async function loadMenu(day) {
-      menuContainer.innerHTML = '<div class="status">Верстаем меню…</div>';
+      menuRoot.innerHTML = '<div class="status">Загружаем меню…</div>';
       try {
         const res = await fetch(`/api/menu/${encodeURIComponent(day)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         renderMenu(await res.json());
       } catch {
-        menuContainer.innerHTML = '<div class="status">Не удалось загрузить выпуск меню</div>';
+        menuRoot.innerHTML = '<div class="status">Не удалось загрузить меню</div>';
       }
     }
 
-    document.getElementById('clearBtn').onclick = () => {
+    document.getElementById('clearOrder').onclick = () => {
       cart.clear();
       document.querySelectorAll('[data-qty]').forEach((el) => (el.textContent = '0'));
-      updateDock();
+      updateOrderBar();
     };
 
-    document.getElementById('copyBtn').onclick = async () => {
-      const lines = [`Ashane — ${currentDay}:`];
+    document.getElementById('copyOrder').onclick = async () => {
+      const lines = [`АШХАНЕ — ${activeDay}:`];
       let total = 0;
       for (const [id, qty] of cart.entries()) {
         const item = itemsById.get(id);
         if (!item || qty <= 0) continue;
-        const line = Number(item.price) * qty;
-        total += line;
-        lines.push(`• ${item.name} × ${qty} — ${fmtPrice(line)}`);
+        const lineSum = Number(item.price) * qty;
+        total += lineSum;
+        lines.push(`${item.name} × ${qty} — ${formatRub(lineSum)}`);
       }
-      lines.push(`Итого: ${fmtPrice(total)}`);
+      lines.push(`Итого: ${formatRub(total)}`);
       try {
         await navigator.clipboard.writeText(lines.join('\n'));
-        notify('Заказ скопирован');
+        showToast('Заказ скопирован');
       } catch {
-        notify('Ошибка копирования');
+        showToast('Ошибка копирования');
       }
     };
 
-    renderDays();
-    loadMenu(currentDay);
+    subtitleEl.textContent = `Меню на сегодня (${activeDay.toLowerCase()})`;
+    renderTabs();
+    loadMenu(activeDay);
   </script>
 </body>
 </html>
