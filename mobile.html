@@ -3,64 +3,83 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Ashane — Меню</title>
+  <title>Ashane — Журнал меню</title>
   <style>
     :root {
-      --bg: #f6f5f2;
-      --card: #ffffff;
-      --text: #1b1b18;
-      --muted: #66655e;
-      --accent: #1f5c47;
-      --accent-soft: #e6f0ec;
-      --border: #e3e1da;
+      --bg: #11100e;
+      --surface: #191714;
+      --surface-2: #221f1b;
+      --ink: #f3ede2;
+      --muted: #a89f91;
+      --gold: #d4a857;
+      --gold-soft: rgba(212, 168, 87, 0.14);
+      --line: rgba(243, 237, 226, 0.12);
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
-      color: var(--text);
-      padding-bottom: 104px;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 112px;
+      -webkit-font-smoothing: antialiased;
     }
 
-    header {
+    .masthead {
       position: sticky;
       top: 0;
-      z-index: 10;
-      background: rgba(246, 245, 242, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 14px 10px;
+      z-index: 20;
+      background: rgba(17, 16, 14, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px 10px;
     }
 
-    .top-row {
+    .masthead-top {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
       margin-bottom: 10px;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 20px;
+    .kicker {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
       font-weight: 700;
     }
 
+    .brand {
+      margin: 2px 0 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+    }
+
     .admin-link {
-      font-size: 13px;
-      color: var(--accent);
+      color: var(--muted);
       text-decoration: none;
-      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .days {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 2px;
       scrollbar-width: none;
     }
 
@@ -68,184 +87,230 @@
 
     .day-btn {
       flex: 0 0 auto;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
       border-radius: 999px;
-      padding: 8px 13px;
-      font-size: 13px;
-      font-weight: 600;
+      padding: 7px 13px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
       cursor: pointer;
     }
 
     .day-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    main {
-      padding: 14px;
-    }
-
-    .category-title {
-      margin: 16px 0 8px;
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #14110c;
       font-weight: 700;
     }
 
-    .category-title:first-child { margin-top: 2px; }
+    .issue-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px 4px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
 
-    .item {
-      background: var(--card);
-      border: 1px solid var(--border);
+    main {
+      padding: 6px 16px 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0 10px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      font-weight: 400;
+      color: var(--ink);
+    }
+
+    .section-head::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .dish {
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 8px;
     }
 
-    .item-name {
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 1.3;
+    .dish-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      line-height: 1.25;
+      color: var(--ink);
     }
 
-    .item-price {
-      font-size: 14px;
-      color: var(--muted);
-      margin-top: 2px;
+    .dish-price {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
     }
 
-    .qty-box {
+    .stepper {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
     }
 
-    .qty-btn {
+    .step-btn {
       width: 32px;
       height: 32px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 18px;
-      font-weight: 700;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 17px;
+      line-height: 1;
       cursor: pointer;
     }
 
-    .qty-val {
+    .step-btn.plus {
+      background: var(--gold-soft);
+      border-color: rgba(212, 168, 87, 0.45);
+      color: var(--gold);
+    }
+
+    .step-val {
       min-width: 18px;
       text-align: center;
-      font-weight: 700;
       font-size: 14px;
+      font-variant-numeric: tabular-nums;
     }
 
     .status {
       text-align: center;
       color: var(--muted);
-      padding: 28px 12px;
-      font-size: 14px;
+      padding: 36px 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
     }
 
-    .cart-bar {
+    .order-dock {
       position: fixed;
       left: 12px;
       right: 12px;
       bottom: 12px;
-      background: var(--text);
-      color: #fff;
-      border-radius: 16px;
+      z-index: 30;
+      background: rgba(25, 23, 20, 0.96);
+      border: 1px solid rgba(212, 168, 87, 0.35);
+      border-radius: 18px;
       padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
     }
 
-    .cart-summary {
-      font-size: 14px;
-      line-height: 1.25;
-    }
-
-    .cart-summary strong {
-      font-size: 16px;
+    .order-total {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      color: var(--gold);
       display: block;
     }
 
-    .cart-actions {
+    .order-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .dock-actions {
       display: flex;
       gap: 8px;
     }
 
-    .action-btn {
-      border: 0;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
+    .dock-btn {
+      border-radius: 999px;
+      padding: 9px 13px;
+      font-size: 12px;
       font-weight: 700;
+      letter-spacing: 0.04em;
       cursor: pointer;
+      border: 1px solid var(--line);
     }
 
-    .copy-btn {
-      background: #fff;
-      color: var(--text);
+    .dock-clear {
+      background: transparent;
+      color: var(--muted);
     }
 
-    .clear-btn {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
+    .dock-copy {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #14110c;
     }
 
     .toast {
       position: fixed;
-      top: 76px;
+      top: 108px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--text);
-      color: #fff;
-      padding: 8px 14px;
+      background: var(--gold);
+      color: #14110c;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 13px;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
-      z-index: 30;
+      z-index: 40;
     }
 
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="top-row">
-      <h1>Ashane — Меню</h1>
-      <a class="admin-link" href="/admin">Админка</a>
+  <header class="masthead">
+    <div class="masthead-top">
+      <div>
+        <div class="kicker">Выпуск дня</div>
+        <h1 class="brand">Ashane</h1>
+      </div>
+      <a class="admin-link" href="/admin">Редактор</a>
     </div>
-    <div class="days" id="daysBar"></div>
+    <nav class="days" id="daysBar" aria-label="Дни недели"></nav>
   </header>
 
+  <div class="issue-bar">
+    <span id="issueDay">Понедельник</span>
+    <span>Актуальный прайс</span>
+  </div>
+
   <main id="menuContainer">
-    <div class="status">Загружаем меню...</div>
+    <div class="status">Верстаем меню…</div>
   </main>
 
-  <div class="cart-bar" id="cartBar" hidden>
-    <div class="cart-summary">
-      <strong id="cartTotal">0 ₽</strong>
-      <span id="cartCount">0 позиций</span>
+  <div class="order-dock" id="orderDock" hidden>
+    <div>
+      <strong class="order-total" id="orderTotal">0 ₽</strong>
+      <span class="order-meta" id="orderMeta">0 позиций</span>
     </div>
-    <div class="cart-actions">
-      <button class="action-btn clear-btn" id="clearCartBtn" type="button">Очистить</button>
-      <button class="action-btn copy-btn" id="copyOrderBtn" type="button">Скопировать</button>
+    <div class="dock-actions">
+      <button class="dock-btn dock-clear" id="clearBtn" type="button">Сброс</button>
+      <button class="dock-btn dock-copy" id="copyBtn" type="button">Копировать</button>
     </div>
   </div>
 
@@ -253,32 +318,34 @@
 
   <script>
     const DAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница'];
-    let currentDay = DAYS[new Date().getDay() - 1] || 'Понедельник';
-    if (!DAYS.includes(currentDay)) currentDay = 'Понедельник';
+    const todayName = DAYS[new Date().getDay() - 1];
+    let currentDay = DAYS.includes(todayName) ? todayName : 'Понедельник';
 
     const itemsById = new Map();
-    const cart = new Map(); // id -> qty
+    const cart = new Map();
 
     const daysBar = document.getElementById('daysBar');
+    const issueDay = document.getElementById('issueDay');
     const menuContainer = document.getElementById('menuContainer');
-    const cartBar = document.getElementById('cartBar');
-    const cartTotalEl = document.getElementById('cartTotal');
-    const cartCountEl = document.getElementById('cartCount');
-    const toastEl = document.getElementById('toast');
+    const orderDock = document.getElementById('orderDock');
+    const orderTotal = document.getElementById('orderTotal');
+    const orderMeta = document.getElementById('orderMeta');
+    const toast = document.getElementById('toast');
 
-    function showToast(text) {
-      toastEl.textContent = text;
-      toastEl.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    function notify(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => toast.classList.remove('show'), 1700);
     }
 
-    function formatPrice(val) {
-      const num = Number(val) || 0;
-      return `${num.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽`;
+    function fmtPrice(value) {
+      const n = Number(value) || 0;
+      return `${n.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽`;
     }
 
     function renderDays() {
+      issueDay.textContent = currentDay;
       daysBar.innerHTML = '';
       for (const day of DAYS) {
         const btn = document.createElement('button');
@@ -288,31 +355,28 @@
         btn.onclick = () => {
           currentDay = day;
           renderDays();
-          loadDayMenu(day);
+          loadMenu(day);
         };
         daysBar.appendChild(btn);
       }
     }
 
-    function updateCartBar() {
-      let total = 0;
+    function updateDock() {
+      let sum = 0;
       let count = 0;
-
       for (const [id, qty] of cart.entries()) {
         const item = itemsById.get(id);
         if (!item || qty <= 0) continue;
-        total += Number(item.price) * qty;
+        sum += Number(item.price) * qty;
         count += qty;
       }
-
       if (count === 0) {
-        cartBar.hidden = true;
+        orderDock.hidden = true;
         return;
       }
-
-      cartBar.hidden = false;
-      cartTotalEl.textContent = formatPrice(total);
-      cartCountEl.textContent = `${count} шт.`;
+      orderDock.hidden = false;
+      orderTotal.textContent = fmtPrice(sum);
+      orderMeta.textContent = `${count} шт.`;
     }
 
     function changeQty(id, delta) {
@@ -320,15 +384,15 @@
       if (next <= 0) cart.delete(id);
       else cart.set(id, next);
 
-      const valEl = document.querySelector(`[data-qty-id="${id}"]`);
-      if (valEl) valEl.textContent = String(cart.get(id) || 0);
-      updateCartBar();
+      const el = document.querySelector(`[data-qty="${id}"]`);
+      if (el) el.textContent = String(cart.get(id) || 0);
+      updateDock();
     }
 
     function renderMenu(rows) {
       itemsById.clear();
       if (!Array.isArray(rows) || rows.length === 0) {
-        menuContainer.innerHTML = '<div class="status">На этот день позиций пока нет</div>';
+        menuContainer.innerHTML = '<div class="status">На этот день позиций нет</div>';
         return;
       }
 
@@ -342,94 +406,92 @@
 
       menuContainer.innerHTML = '';
       for (const [category, items] of groups.entries()) {
-        const title = document.createElement('div');
-        title.className = 'category-title';
-        title.textContent = category;
-        menuContainer.appendChild(title);
+        const head = document.createElement('div');
+        head.className = 'section-head';
+        const h2 = document.createElement('h2');
+        h2.textContent = category;
+        head.appendChild(h2);
+        menuContainer.appendChild(head);
 
         for (const item of items) {
           const qty = cart.get(item.id) || 0;
-          const card = document.createElement('div');
-          card.className = 'item';
+          const card = document.createElement('article');
+          card.className = 'dish';
 
           const info = document.createElement('div');
-          const name = document.createElement('div');
-          name.className = 'item-name';
-          name.textContent = item.name;
+          const title = document.createElement('div');
+          title.className = 'dish-title';
+          title.textContent = item.name;
           const price = document.createElement('div');
-          price.className = 'item-price';
-          price.textContent = formatPrice(item.price);
-          info.append(name, price);
+          price.className = 'dish-price';
+          price.textContent = fmtPrice(item.price);
+          info.append(title, price);
 
-          const box = document.createElement('div');
-          box.className = 'qty-box';
+          const stepper = document.createElement('div');
+          stepper.className = 'stepper';
 
           const minus = document.createElement('button');
           minus.type = 'button';
-          minus.className = 'qty-btn';
+          minus.className = 'step-btn';
           minus.textContent = '−';
           minus.onclick = () => changeQty(item.id, -1);
 
           const val = document.createElement('span');
-          val.className = 'qty-val';
-          val.dataset.qtyId = String(item.id);
+          val.className = 'step-val';
+          val.dataset.qty = String(item.id);
           val.textContent = String(qty);
 
           const plus = document.createElement('button');
           plus.type = 'button';
-          plus.className = 'qty-btn';
+          plus.className = 'step-btn plus';
           plus.textContent = '+';
           plus.onclick = () => changeQty(item.id, 1);
 
-          box.append(minus, val, plus);
-          card.append(info, box);
+          stepper.append(minus, val, plus);
+          card.append(info, stepper);
           menuContainer.appendChild(card);
         }
       }
     }
 
-    async function loadDayMenu(day) {
-      menuContainer.innerHTML = '<div class="status">Загружаем меню...</div>';
+    async function loadMenu(day) {
+      menuContainer.innerHTML = '<div class="status">Верстаем меню…</div>';
       try {
         const res = await fetch(`/api/menu/${encodeURIComponent(day)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rows = await res.json();
-        renderMenu(rows);
-      } catch (err) {
-        menuContainer.innerHTML = '<div class="status">Не удалось загрузить меню. Попробуйте обновить страницу.</div>';
+        renderMenu(await res.json());
+      } catch {
+        menuContainer.innerHTML = '<div class="status">Не удалось загрузить выпуск меню</div>';
       }
     }
 
-    document.getElementById('clearCartBtn').onclick = () => {
+    document.getElementById('clearBtn').onclick = () => {
       cart.clear();
-      document.querySelectorAll('[data-qty-id]').forEach((el) => (el.textContent = '0'));
-      updateCartBar();
+      document.querySelectorAll('[data-qty]').forEach((el) => (el.textContent = '0'));
+      updateDock();
     };
 
-    document.getElementById('copyOrderBtn').onclick = async () => {
-      const lines = [`Заказ (${currentDay}):`];
+    document.getElementById('copyBtn').onclick = async () => {
+      const lines = [`Ashane — ${currentDay}:`];
       let total = 0;
-
       for (const [id, qty] of cart.entries()) {
         const item = itemsById.get(id);
         if (!item || qty <= 0) continue;
-        const lineSum = Number(item.price) * qty;
-        total += lineSum;
-        lines.push(`• ${item.name} × ${qty} — ${formatPrice(lineSum)}`);
+        const line = Number(item.price) * qty;
+        total += line;
+        lines.push(`• ${item.name} × ${qty} — ${fmtPrice(line)}`);
       }
-      lines.push(`Итого: ${formatPrice(total)}`);
-
-      const text = lines.join('\n');
+      lines.push(`Итого: ${fmtPrice(total)}`);
       try {
-        await navigator.clipboard.writeText(text);
-        showToast('Заказ скопирован');
+        await navigator.clipboard.writeText(lines.join('\n'));
+        notify('Заказ скопирован');
       } catch {
-        showToast('Не удалось скопировать');
+        notify('Ошибка копирования');
       }
     };
 
     renderDays();
-    loadDayMenu(currentDay);
+    loadMenu(currentDay);
   </script>
 </body>
 </html>
