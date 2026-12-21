@@ -1,455 +1,502 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ашхане — Меню</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>АШХАНЕ — Меню</title>
   <style>
     :root {
-      --paper: #f8f4ec;
-      --paper-edge: #e9e2d5;
-      --ink: #241f1b;
-      --muted: #76695e;
-      --rule: rgba(36, 31, 27, 0.16);
-      --accent: #7a3e26;
+      --outer-bg: #e7e2d8;
+      --paper: #faf7f2;
+      --ink: #2b2622;
+      --muted: #7c7369;
+      --accent: #7a4b32;
+      --rule: rgba(43, 38, 34, 0.16);
+      --dot: rgba(43, 38, 34, 0.25);
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 28px 16px 96px;
-      background: var(--paper-edge);
+      background: var(--outer-bg);
       color: var(--ink);
-      font-family: 'Lora', Georgia, serif;
+      font-family: Georgia, "Times New Roman", serif;
+      padding: 36px 20px 104px;
+      -webkit-font-smoothing: antialiased;
     }
 
     .sheet {
-      max-width: 1080px;
+      max-width: 960px;
       margin: 0 auto;
       background: var(--paper);
-      padding: 44px 52px 48px;
-      box-shadow: 0 14px 40px rgba(36, 31, 27, 0.08);
+      border: 1px solid rgba(43, 38, 34, 0.14);
+      box-shadow: 0 14px 40px rgba(43, 38, 34, 0.08);
+      padding: 46px 56px 40px;
     }
 
     .masthead {
       text-align: center;
-      padding-bottom: 26px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--ink);
     }
 
     .kicker {
-      font-size: 0.72rem;
-      letter-spacing: 0.28em;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 10.5px;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
       color: var(--muted);
+      margin-bottom: 10px;
     }
 
-    .masthead h1 {
-      margin: 12px 0 6px;
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(2.4rem, 4vw, 3.3rem);
+    .brand {
+      margin: 0;
+      font-size: 40px;
       font-weight: 400;
-      letter-spacing: 0.22em;
-      line-height: 1.05;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
+      line-height: 1.1;
     }
 
     .subtitle {
-      margin: 0;
-      font-family: 'Cormorant Garamond', Georgia, serif;
+      margin: 10px 0 0;
       font-style: italic;
-      font-size: 1.25rem;
+      font-size: 15px;
       color: var(--muted);
     }
 
-    .nav-wrap {
-      border-top: 1px solid var(--ink);
-      border-bottom: 1px solid var(--rule);
-      padding: 14px 0;
+    .days-wrap {
       display: flex;
       justify-content: center;
+      gap: 24px;
       flex-wrap: wrap;
-      gap: 28px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--rule);
     }
 
-    .day-btn {
-      position: relative;
-      padding: 4px 0;
+    .day-tab {
+      background: none;
       border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-family: 'Lora', Georgia, serif;
-      font-size: 0.78rem;
+      border-bottom: 1.5px solid transparent;
+      padding: 4px 2px 6px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
       letter-spacing: 0.16em;
       text-transform: uppercase;
+      color: var(--muted);
       cursor: pointer;
     }
 
-    .day-btn:hover,
-    .day-btn.active {
+    .day-tab.active {
       color: var(--ink);
+      border-bottom-color: var(--ink);
+      font-weight: 600;
     }
 
-    .day-btn.active::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -2px;
-      height: 1.5px;
-      background: var(--ink);
-    }
-
-    .status {
-      text-align: center;
-      margin: 16px 0 8px;
-      font-size: 0.84rem;
-      font-style: italic;
-      color: var(--muted);
-    }
-
-    .category-block {
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px 52px;
       margin-top: 32px;
     }
 
-    .category-title {
-      margin: 0 0 8px;
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.65rem;
-      font-weight: 500;
-      letter-spacing: 0.08em;
+    .section-title {
+      margin: 0 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--accent);
-      border-bottom: 1px solid var(--rule);
-      padding-bottom: 6px;
     }
 
-    .menu-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 108px 124px;
+    .row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    .row-name { flex: 0 1 auto; }
+
+    .row-dots {
+      flex: 1 1 auto;
+      border-bottom: 1px dotted var(--dot);
+      transform: translateY(-3px);
+      min-width: 14px;
+    }
+
+    .row-price {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      font-size: 14.5px;
+    }
+
+    .stepper {
+      display: inline-flex;
       align-items: center;
-      column-gap: 18px;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--rule);
-    }
-
-    .menu-item-title {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.26rem;
-      line-height: 1.25;
-    }
-
-    .item-portion {
-      font-family: 'Lora', Georgia, serif;
-      font-style: italic;
-      font-size: 0.86rem;
-      color: var(--muted);
+      gap: 5px;
       margin-left: 6px;
     }
 
-    .menu-item-price {
-      text-align: right;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .menu-qty {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      white-space: nowrap;
-    }
-
-    .menu-qty button {
-      width: 28px;
-      height: 28px;
-      border: 1px solid var(--ink);
+    .step-btn {
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--rule);
       background: transparent;
       color: var(--ink);
-      font-family: 'Lora', Georgia, serif;
-      font-size: 1rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1;
       cursor: pointer;
+      padding: 0;
     }
 
-    .menu-qty span {
-      min-width: 22px;
+    .step-btn.add {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .step-qty {
+      min-width: 14px;
       text-align: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12px;
       font-variant-numeric: tabular-nums;
+    }
+
+    .status {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      font-style: italic;
+      padding: 48px 12px;
+    }
+
+    .footer-note {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .footer-note a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
 
     .order-bar {
       position: fixed;
       left: 50%;
-      bottom: 16px;
+      bottom: 18px;
       transform: translateX(-50%);
-      width: min(980px, calc(100% - 24px));
-      padding: 14px 22px;
-      background: var(--ink);
-      color: var(--paper);
+      width: min(560px, calc(100% - 28px));
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      box-shadow: 0 10px 30px rgba(43, 38, 34, 0.2);
+      padding: 12px 18px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      box-shadow: 0 12px 32px rgba(36, 31, 27, 0.22);
+      justify-content: space-between;
+      gap: 14px;
+      z-index: 30;
     }
 
-    .order-summary {
-      font-variant-numeric: tabular-nums;
-      font-size: 0.94rem;
+    .order-sum { font-size: 15px; line-height: 1.25; }
+
+    .order-sum small {
+      display: block;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      color: var(--muted);
     }
 
-    .order-actions {
-      display: flex;
-      gap: 10px;
-    }
+    .order-btns { display: flex; gap: 8px; }
 
-    .order-actions button {
-      padding: 8px 14px;
-      border: 1px solid var(--paper);
+    .btn {
+      border: 1px solid var(--ink);
       background: transparent;
-      color: var(--paper);
-      font-family: 'Lora', Georgia, serif;
+      color: var(--ink);
+      padding: 8px 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       cursor: pointer;
     }
 
-    .order-actions button.primary {
-      background: var(--paper);
-      color: var(--ink);
-      font-weight: 600;
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--paper);
     }
 
-    @media (max-width: 720px) {
-      .sheet { padding: 26px 18px 34px; }
-      .nav-wrap { gap: 12px 16px; }
-      .menu-row { grid-template-columns: minmax(0, 1fr) 74px 96px; column-gap: 10px; }
-      .order-bar { flex-direction: column; align-items: stretch; gap: 8px; }
-      .order-actions button { flex: 1; }
+    .toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 8px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 40;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 760px) {
+      .sheet { padding: 28px 20px; }
+      .columns { grid-template-columns: 1fr; gap: 24px; }
     }
   </style>
 </head>
 <body>
-  <main class="sheet">
+  <div class="sheet">
     <header class="masthead">
-      <div class="kicker">Симферополь • Домашняя кухня</div>
-      <h1>Ашхане</h1>
-      <p class="subtitle" id="menu-subtitle">Меню на понедельник</p>
+      <div class="kicker">Симферополь • ул. Кубанская, 16 • Домашняя кухня</div>
+      <h1 class="brand">Ашхане</h1>
+      <p class="subtitle" id="subtitle">Меню на понедельник</p>
     </header>
 
-    <nav class="nav-wrap" id="days-nav" aria-label="Дни недели"></nav>
-    <div class="status" id="status-msg">Загрузка меню...</div>
-    <section id="menu-root"></section>
-  </main>
+    <nav class="days-wrap" id="daysBar" aria-label="Дни недели"></nav>
 
-  <div class="order-bar">
-    <div class="order-summary" id="order-summary">Выбрано: 0 · Итого: 0 ₽</div>
-    <div class="order-actions">
-      <button type="button" id="clear-order">Очистить</button>
-      <button type="button" class="primary" id="copy-order">Скопировать заказ</button>
+    <main class="columns" id="menuRoot">
+      <div class="status">Загружаем меню…</div>
+    </main>
+
+    <footer class="footer-note">
+      <div>Симферополь, ул. Кубанская, 16 • Принимаем заявки до 15:00</div>
+      <div>Доставка обедов по Симферополю: <a href="tel:+79788623719">+7 (978) 862-37-19</a></div>
+    </footer>
+  </div>
+
+  <div class="order-bar" id="orderBar" hidden>
+    <div class="order-sum">
+      <span id="orderTotal">0 ₽</span>
+      <small id="orderCount">0 позиций</small>
+    </div>
+    <div class="order-btns">
+      <button class="btn" id="clearOrder" type="button">Сброс</button>
+      <button class="btn primary" id="copyOrder" type="button">Копировать</button>
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script>
     const WEEKDAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница'];
-    const GENITIVE_DAYS = {
-      'Понедельник': 'понедельник',
-      'Вторник': 'вторник',
-      'Среда': 'среду',
-      'Четверг': 'четверг',
-      'Пятница': 'пятницу'
-    };
-    const CATEGORY_ORDER = ['Супы', 'Горячее', 'Салаты', 'Гарниры', 'Блины', 'Сезонные'];
+    const TABS = [
+      { key: 'TODAY', label: 'Сегодня' },
+      ...WEEKDAYS.map((d) => ({ key: d, label: d })),
+    ];
 
-    function detectTodayWeekday() {
-      const day = new Date().getDay();
-      if (day >= 1 && day <= 5) return WEEKDAYS[day - 1];
-      return 'Понедельник';
-    }
+    const jsDay = new Date().getDay();
+    const todayDay = WEEKDAYS[jsDay - 1] || 'Понедельник';
 
-    const todayWeekday = detectTodayWeekday();
-    let activeTab = 'today';
-    let currentDay = todayWeekday;
-    let currentItems = [];
+    let activeTab = 'TODAY';
+    let activeDay = todayDay;
+
+    const itemsById = new Map();
     const cart = new Map();
 
-    function splitPortion(rawName) {
-      const match = String(rawName || '').match(/^(.*?)\s*(\([^)]+\))\s*$/);
-      if (!match) return { title: String(rawName || '').trim(), portion: '' };
-      return { title: match[1].trim(), portion: match[2].trim() };
+    const daysBar = document.getElementById('daysBar');
+    const subtitleEl = document.getElementById('subtitle');
+    const menuRoot = document.getElementById('menuRoot');
+    const orderBar = document.getElementById('orderBar');
+    const orderTotalEl = document.getElementById('orderTotal');
+    const orderCountEl = document.getElementById('orderCount');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1600);
     }
 
-    function itemKey(item) {
-      return `${item.category || 'Меню'}::${item.name}`;
+    function formatRub(val) {
+      const n = Number(val) || 0;
+      return `${Math.round(n * 100) / 100} ₽`;
     }
 
-    function updateSubtitle() {
-      const gen = GENITIVE_DAYS[currentDay] || currentDay.toLowerCase();
-      document.getElementById('menu-subtitle').textContent =
-        activeTab === 'today' ? `Меню на сегодня (${gen})` : `Меню на ${gen}`;
-    }
-
-    function renderDays() {
-      const nav = document.getElementById('days-nav');
-      const buttons = [
-        `<button type="button" class="day-btn ${activeTab === 'today' ? 'active' : ''}" data-tab="today">Сегодня</button>`,
-        ...WEEKDAYS.map(day =>
-          `<button type="button" class="day-btn ${activeTab === day ? 'active' : ''}" data-tab="${day}">${day}</button>`
-        )
-      ];
-      nav.innerHTML = buttons.join('');
-
-      nav.querySelectorAll('.day-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tab = btn.dataset.tab;
-          const targetDay = tab === 'today' ? detectTodayWeekday() : tab;
-          loadMenu(targetDay, tab);
-        });
-      });
-    }
-
-    function groupByCategory(items) {
-      const map = new Map();
-      for (const item of items) {
-        const cat = item.category || 'Прочее';
-        if (!map.has(cat)) map.set(cat, []);
-        map.get(cat).push(item);
+    function renderTabs() {
+      daysBar.innerHTML = '';
+      for (const tab of TABS) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `day-tab ${tab.key === activeTab ? 'active' : ''}`;
+        btn.textContent = tab.label;
+        btn.onclick = () => {
+          activeTab = tab.key;
+          activeDay = tab.key === 'TODAY' ? todayDay : tab.key;
+          subtitleEl.textContent =
+            tab.key === 'TODAY'
+              ? `Меню на сегодня (${activeDay.toLowerCase()})`
+              : `Меню на ${activeDay.toLowerCase()}`;
+          renderTabs();
+          loadMenu(activeDay);
+        };
+        daysBar.appendChild(btn);
       }
-      return [...map.entries()].sort((a, b) => {
-        const ia = CATEGORY_ORDER.indexOf(a[0]);
-        const ib = CATEGORY_ORDER.indexOf(b[0]);
-        if (ia === -1 && ib === -1) return a[0].localeCompare(b[0], 'ru');
-        if (ia === -1) return 1;
-        if (ib === -1) return -1;
-        return ia - ib;
-      });
     }
 
-    function renderMenu() {
-      const root = document.getElementById('menu-root');
-      const groups = groupByCategory(currentItems);
+    function updateOrderBar() {
+      let sum = 0;
+      let count = 0;
+      for (const [id, qty] of cart.entries()) {
+        const item = itemsById.get(id);
+        if (!item || qty <= 0) continue;
+        sum += Number(item.price) * qty;
+        count += qty;
+      }
+      if (count === 0) {
+        orderBar.hidden = true;
+        return;
+      }
+      orderBar.hidden = false;
+      orderTotalEl.textContent = formatRub(sum);
+      orderCountEl.textContent = `${count} шт.`;
+    }
 
-      if (!groups.length) {
-        root.innerHTML = '<p class="status">Позиции за этот день не найдены.</p>';
+    function changeQty(id, delta) {
+      const next = (cart.get(id) || 0) + delta;
+      if (next <= 0) cart.delete(id);
+      else cart.set(id, next);
+
+      const el = document.querySelector(`[data-qty="${id}"]`);
+      if (el) el.textContent = String(cart.get(id) || 0);
+      updateOrderBar();
+    }
+
+    function renderMenu(rows) {
+      itemsById.clear();
+      if (!Array.isArray(rows) || rows.length === 0) {
+        menuRoot.innerHTML = '<div class="status">На этот день позиций нет</div>';
         return;
       }
 
-      root.innerHTML = groups.map(([category, items]) => {
-        const rows = items.map(item => {
-          const key = itemKey(item);
-          const qty = cart.get(key)?.qty || 0;
-          const { title, portion } = splitPortion(item.name);
-          const portionHtml = portion ? `<span class="item-portion">${portion}</span>` : '';
-
-          return `
-            <div class="menu-row" data-key="${encodeURIComponent(key)}">
-              <div class="menu-item-title">${title}${portionHtml}</div>
-              <div class="menu-item-price">${Number(item.price)} ₽</div>
-              <div class="menu-qty">
-                <button type="button" class="qty-minus" aria-label="Уменьшить">−</button>
-                <span class="qty-val">${qty}</span>
-                <button type="button" class="qty-plus" aria-label="Увеличить">+</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        return `
-          <div class="category-block">
-            <h2 class="category-title">${category}</h2>
-            ${rows}
-          </div>
-        `;
-      }).join('');
-
-      root.querySelectorAll('.menu-row').forEach(row => {
-        const key = decodeURIComponent(row.dataset.key);
-        const item = currentItems.find(it => itemKey(it) === key);
-        if (!item) return;
-
-        row.querySelector('.qty-minus').addEventListener('click', () => changeQty(item, -1));
-        row.querySelector('.qty-plus').addEventListener('click', () => changeQty(item, 1));
-      });
-    }
-
-    function changeQty(item, delta) {
-      const key = itemKey(item);
-      const existing = cart.get(key) || { name: item.name, price: Number(item.price), qty: 0 };
-      const nextQty = Math.max(0, existing.qty + delta);
-      if (nextQty === 0) cart.delete(key);
-      else cart.set(key, { name: item.name, price: Number(item.price), qty: nextQty });
-      renderMenu();
-      renderSummary();
-    }
-
-    function renderSummary() {
-      let totalQty = 0;
-      let totalSum = 0;
-      for (const entry of cart.values()) {
-        totalQty += entry.qty;
-        totalSum += entry.qty * entry.price;
+      const groups = new Map();
+      for (const row of rows) {
+        itemsById.set(row.id, row);
+        const cat = (row.category || 'Основное').trim();
+        if (!groups.has(cat)) groups.set(cat, []);
+        groups.get(cat).push(row);
       }
-      document.getElementById('order-summary').textContent =
-        `Выбрано: ${totalQty} · Итого: ${totalSum} ₽`;
+
+      const leftCol = document.createElement('div');
+      const rightCol = document.createElement('div');
+      const entries = Array.from(groups.entries());
+
+      entries.forEach(([category, items], idx) => {
+        const sec = document.createElement('section');
+        const h2 = document.createElement('h2');
+        h2.className = 'section-title';
+        h2.textContent = category;
+        sec.appendChild(h2);
+
+        for (const item of items) {
+          const qty = cart.get(item.id) || 0;
+          const row = document.createElement('div');
+          row.className = 'row';
+
+          const name = document.createElement('span');
+          name.className = 'row-name';
+          name.textContent = item.name;
+
+          const dots = document.createElement('span');
+          dots.className = 'row-dots';
+
+          const price = document.createElement('span');
+          price.className = 'row-price';
+          price.textContent = formatRub(item.price);
+
+          const stepper = document.createElement('span');
+          stepper.className = 'stepper';
+
+          const minus = document.createElement('button');
+          minus.type = 'button';
+          minus.className = 'step-btn';
+          minus.textContent = '−';
+          minus.onclick = () => changeQty(item.id, -1);
+
+          const val = document.createElement('span');
+          val.className = 'step-qty';
+          val.dataset.qty = String(item.id);
+          val.textContent = String(qty);
+
+          const plus = document.createElement('button');
+          plus.type = 'button';
+          plus.className = 'step-btn add';
+          plus.textContent = '+';
+          plus.onclick = () => changeQty(item.id, 1);
+
+          stepper.append(minus, val, plus);
+          row.append(name, dots, price, stepper);
+          sec.appendChild(row);
+        }
+
+        if (idx % 2 === 0) leftCol.appendChild(sec);
+        else rightCol.appendChild(sec);
+      });
+
+      menuRoot.innerHTML = '';
+      menuRoot.append(leftCol, rightCol);
     }
 
-    async function loadMenu(day, tab = activeTab) {
-      currentDay = WEEKDAYS.includes(day) ? day : 'Понедельник';
-      activeTab = tab;
-      updateSubtitle();
-      renderDays();
-      document.getElementById('status-msg').textContent = `Обновление (${currentDay})...`;
-
+    async function loadMenu(day) {
+      menuRoot.innerHTML = '<div class="status">Загружаем меню…</div>';
       try {
-        const res = await fetch(`/api/menu/${encodeURIComponent(currentDay)}?t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`/api/menu/${encodeURIComponent(day)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        currentItems = Array.isArray(data) ? data : (data.items || []);
-        document.getElementById('status-msg').textContent = `Позиций в меню: ${currentItems.length}`;
-      } catch (err) {
-        currentItems = [];
-        document.getElementById('status-msg').textContent = `Не удалось загрузить /api/menu/${currentDay} (${err.message})`;
+        renderMenu(await res.json());
+      } catch {
+        menuRoot.innerHTML = '<div class="status">Не удалось загрузить меню</div>';
       }
-
-      renderMenu();
-      renderSummary();
     }
 
-    document.getElementById('clear-order').addEventListener('click', () => {
+    document.getElementById('clearOrder').onclick = () => {
       cart.clear();
-      renderMenu();
-      renderSummary();
-    });
+      document.querySelectorAll('[data-qty]').forEach((el) => (el.textContent = '0'));
+      updateOrderBar();
+    };
 
-    document.getElementById('copy-order').addEventListener('click', async () => {
-      if (!cart.size) return;
-      let totalSum = 0;
-      const lines = [...cart.values()].map(entry => {
-        const lineSum = entry.qty * entry.price;
-        totalSum += lineSum;
-        return `• ${entry.name} — ${entry.price} ₽ × ${entry.qty} = ${lineSum} ₽`;
-      });
-
-      const text = [
-        `Ashane — Заказ (${currentDay})`,
-        `Кубанская ул., 16, Симферополь · +7 (978) 862-37-19`,
-        ``,
-        ...lines,
-        ``,
-        `Итого: ${totalSum} ₽`
-      ].join('\n');
-
-      try {
-        await navigator.clipboard.writeText(text);
-        document.getElementById('status-msg').textContent = 'Заказ скопирован в буфер обмена.';
-      } catch {
-        alert(text);
+    document.getElementById('copyOrder').onclick = async () => {
+      const lines = [`АШХАНЕ (ул. Кубанская, 16) — ${activeDay}:`];
+      let total = 0;
+      for (const [id, qty] of cart.entries()) {
+        const item = itemsById.get(id);
+        if (!item || qty <= 0) continue;
+        const lineSum = Number(item.price) * qty;
+        total += lineSum;
+        lines.push(`${item.name} × ${qty} — ${formatRub(lineSum)}`);
       }
-    });
+      lines.push(`Итого: ${formatRub(total)}`);
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        showToast('Заказ скопирован');
+      } catch {
+        showToast('Ошибка копирования');
+      }
+    };
 
-    loadMenu(currentDay, 'today');
+    subtitleEl.textContent = `Меню на сегодня (${activeDay.toLowerCase()})`;
+    renderTabs();
+    loadMenu(activeDay);
   </script>
 </body>
 </html>
