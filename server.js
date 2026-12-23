@@ -18,7 +18,7 @@ const pool = new Pool(
 );
 
 app.set('trust proxy', true);
-app.use(express.json({ limit: '16kb' }));
+app.use(express.json({ limit: '32kb' }));
 
 const ALLOWED_DAYS = new Set([
   'Понедельник',
@@ -58,13 +58,13 @@ function detectSource(req, body = {}) {
       return {
         kind: 'organic',
         source: 'search',
-        referer: rawRef.slice(0, 1000),
+        referer: rawRef ? rawRef.slice(0, 1000) : null,
       };
     }
     return {
       kind: 'link',
       source: 'referer',
-      referer: rawRef.slice(0, 1000),
+      referer: rawRef ? rawRef.slice(0, 1000) : null,
     };
   }
 
@@ -89,6 +89,31 @@ async function logVisit(req, targetPath, body = {}) {
      VALUES ($1, $2, $3, $4)`,
     [isOwner, info.kind, info.source, info.referer]
   );
+}
+
+async function sendTelegramOrder(orderId, day, customerName, address, items, total) {
+  const token = process.env.TG_BOT_TOKEN;
+  const chatId = process.env.TG_CHAT_ID;
+  if (!token || !chatId) return false;
+
+  const lines = [
+    `Новый заказ #${orderId} (АШХАНЕ, ул. Кубанская, 16)`,
+    `Имя: ${customerName}`,
+    `Адрес: ${address}`,
+    `День: ${day}`,
+    ...items.map((it) => `• ${it.name} × ${it.qty} — ${it.sum} ₽`),
+    `Итого: ${total} ₽`,
+  ];
+
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: lines.join('\n'),
+    }),
+  });
+  return res.ok;
 }
 
 app.get('/', async (req, res) => {
@@ -149,6 +174,81 @@ app.post('/api/track', async (req, res) => {
   } catch (err) {
     console.error('Track error:', err);
     res.status(204).end();
+  }
+});
+
+app.post('/api/order', async (req, res) => {
+  try {
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const day = ALLOWED_DAYS.has(body.day) ? body.day : 'Понедельник';
+    const customerName = String(body.customer_name || '').trim().slice(0, 120);
+    const address = String(body.address || '').trim().slice(0, 400);
+    const rawItems = Array.isArray(body.items) ? body.items : [];
+
+    if (!customerName || !address) {
+      return res.status(400).json({ error: 'Name and address are required' });
+    }
+
+    const items = rawItems
+      .map((it) => {
+        const qty = Math.max(0, Math.min(99, Math.floor(Number(it.qty) || 0)));
+        const price = Math.max(0, Number(it.price) || 0);
+        const name = String(it.name || '').trim().slice(0, 160);
+        return {
+          id: it.id ?? null,
+          name,
+          qty,
+          price,
+          sum: Math.round(price * qty * 100) / 100,
+        };
+      })
+      .filter((it) => it.name && it.qty > 0);
+
+    if (items.length === 0) {
+      return res.status(400).json({ error: 'Empty order' });
+    }
+
+    const total = Math.round(items.reduce((acc, it) => acc + it.sum, 0) * 100) / 100;
+
+    const { rows } = await pool.query(
+      `INSERT INTO public.orders (day_of_week, customer_name, address, items, total)
+       VALUES ($1, $2, $3, $4::jsonb, $5)
+       RETURNING id`,
+      [day, customerName, address, JSON.stringify(items), total]
+    );
+    const orderId = rows[0].id;
+
+    let tgSent = false;
+    try {
+      tgSent = await sendTelegramOrder(orderId, day, customerName, address, items, total);
+      if (tgSent) {
+        await pool.query('UPDATE public.orders SET tg_sent = TRUE WHERE id = $1', [orderId]);
+      }
+    } catch (tgErr) {
+      console.error('Telegram notify error:', tgErr);
+    }
+
+    res.status(201).json({ ok: true, orderId, tgSent });
+  } catch (err) {
+    console.error('Order error:', err);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+app.get('/api/orders/stats', async (req, res) => {
+  try {
+    const { rows } = await pool.query(`
+      SELECT
+        COUNT(*)::int AS total_orders,
+        COUNT(*) FILTER (WHERE created_at::date = CURRENT_DATE)::int AS today_orders,
+        COUNT(DISTINCT LOWER(TRIM(customer_name)) || '|' || LOWER(TRIM(address)))::int AS unique_customers,
+        COALESCE(SUM(total), 0)::numeric(12, 2) AS revenue
+      FROM public.orders
+    `);
+    res.json(rows[0]);
+  } catch (err) {
+    console.error('Order stats error:', err);
+    res.status(500).json({ error: 'Database error' });
   }
 });
 
