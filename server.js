@@ -91,29 +91,52 @@ async function logVisit(req, targetPath, body = {}) {
   );
 }
 
-async function sendTelegramOrder(orderId, day, customerName, address, items, total) {
-  const token = process.env.TG_BOT_TOKEN;
-  const chatId = process.env.TG_CHAT_ID;
-  if (!token || !chatId) return false;
-
+function formatOrderText(day, customerName, address, items, total) {
   const lines = [
-    `Новый заказ #${orderId} (АШХАНЕ, ул. Кубанская, 16)`,
+    `Новый заказ (АШХАНЕ, ул. Кубанская, 16)`,
     `Имя: ${customerName}`,
     `Адрес: ${address}`,
     `День: ${day}`,
     ...items.map((it) => `• ${it.name} × ${it.qty} — ${it.sum} ₽`),
     `Итого: ${total} ₽`,
   ];
+  return lines.join('\n');
+}
+
+async function sendTelegramOrder(text) {
+  const token = process.env.TG_BOT_TOKEN;
+  const chatId = process.env.TG_CHAT_ID;
+  if (!token || !chatId) return false;
 
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       chat_id: chatId,
-      text: lines.join('\n'),
+      text,
     }),
   });
   return res.ok;
+}
+
+async function sendSmsOrder(text) {
+  const apiId = process.env.SMSRU_API_ID;
+  const to = String(process.env.ORDER_PHONE || '79788623719').replace(/[^\d]/g, '');
+  if (!apiId || !to) return false;
+
+  const params = new URLSearchParams({
+    api_id: apiId,
+    to,
+    msg: text.slice(0, 800),
+    json: '1',
+  });
+
+  const res = await fetch(`https://sms.ru/sms/send?${params.toString()}`, {
+    method: 'GET',
+  });
+  if (!res.ok) return false;
+  const data = await res.json().catch(() => null);
+  return Boolean(data && data.status === 'OK');
 }
 
 app.get('/', async (req, res) => {
@@ -209,45 +232,38 @@ app.post('/api/order', async (req, res) => {
     }
 
     const total = Math.round(items.reduce((acc, it) => acc + it.sum, 0) * 100) / 100;
+    const text = formatOrderText(day, customerName, address, items, total);
 
-    const { rows } = await pool.query(
-      `INSERT INTO public.orders (day_of_week, customer_name, address, items, total)
-       VALUES ($1, $2, $3, $4::jsonb, $5)
-       RETURNING id`,
-      [day, customerName, address, JSON.stringify(items), total]
+    const [tgRes, smsRes] = await Promise.allSettled([
+      sendTelegramOrder(text),
+      sendSmsOrder(text),
+    ]);
+
+    const tgSent = tgRes.status === 'fulfilled' && Boolean(tgRes.value);
+    const smsSent = smsRes.status === 'fulfilled' && Boolean(smsRes.value);
+
+    if (tgRes.status === 'rejected') console.error('Telegram notify error:', tgRes.reason);
+    if (smsRes.status === 'rejected') console.error('SMS notify error:', smsRes.reason);
+
+    await pool.query(
+      `INSERT INTO public.order_counters
+         (order_date, orders_count, revenue_sum, tg_sent_count, sms_sent_count, last_tg_ok, last_sms_ok, updated_at)
+       VALUES
+         (CURRENT_DATE, 1, $1, $2, $3, $4, $5, NOW())
+       ON CONFLICT (order_date) DO UPDATE SET
+         orders_count = public.order_counters.orders_count + 1,
+         revenue_sum = public.order_counters.revenue_sum + EXCLUDED.revenue_sum,
+         tg_sent_count = public.order_counters.tg_sent_count + EXCLUDED.tg_sent_count,
+         sms_sent_count = public.order_counters.sms_sent_count + EXCLUDED.sms_sent_count,
+         last_tg_ok = EXCLUDED.last_tg_ok,
+         last_sms_ok = EXCLUDED.last_sms_ok,
+         updated_at = NOW()`,
+      [total, tgSent ? 1 : 0, smsSent ? 1 : 0, tgSent, smsSent]
     );
-    const orderId = rows[0].id;
 
-    let tgSent = false;
-    try {
-      tgSent = await sendTelegramOrder(orderId, day, customerName, address, items, total);
-      if (tgSent) {
-        await pool.query('UPDATE public.orders SET tg_sent = TRUE WHERE id = $1', [orderId]);
-      }
-    } catch (tgErr) {
-      console.error('Telegram notify error:', tgErr);
-    }
-
-    res.status(201).json({ ok: true, orderId, tgSent });
+    res.status(201).json({ ok: true, tgSent, smsSent });
   } catch (err) {
     console.error('Order error:', err);
-    res.status(500).json({ error: 'Database error' });
-  }
-});
-
-app.get('/api/orders/stats', async (req, res) => {
-  try {
-    const { rows } = await pool.query(`
-      SELECT
-        COUNT(*)::int AS total_orders,
-        COUNT(*) FILTER (WHERE created_at::date = CURRENT_DATE)::int AS today_orders,
-        COUNT(DISTINCT LOWER(TRIM(customer_name)) || '|' || LOWER(TRIM(address)))::int AS unique_customers,
-        COALESCE(SUM(total), 0)::numeric(12, 2) AS revenue
-      FROM public.orders
-    `);
-    res.json(rows[0]);
-  } catch (err) {
-    console.error('Order stats error:', err);
     res.status(500).json({ error: 'Database error' });
   }
 });
