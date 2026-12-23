@@ -279,7 +279,7 @@
 
   <footer class="footer">
     <span>Обеды на заказ</span>
-    <a href="tel:+79788623719">+7 (978) 862-37-19</a>
+    <a href="tel:+79788623749">+7 (978) 862-37-49</a>
   </footer>
 
   <div class="order-bar" id="orderBar" hidden>
@@ -312,8 +312,39 @@
 
   <script>
     const DAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница'];
-    const CATEGORY_ORDER = ['Первые блюда', 'Вторые блюда', 'Гарниры', 'Салаты', 'Напитки', 'Выпечка'];
-    const PHONE_NUMBER = '+79788623719';
+    const PHONE_NUMBER = '+79788623749';
+
+    // Жёсткий порядок категорий: всегда сначала первые блюда, затем вторые, гарниры, салаты, выпечка, напитки.
+    const CATEGORY_RANK_RULES = [
+      { rank: 0, match: /(перв|суп|борщ|солянк|ух|харчо|лагман|шурп)/i },
+      { rank: 1, match: /(втор|горяч|основн|мяс|куриц|рыб|плов|мант|шашлык)/i },
+      { rank: 2, match: /(гарнир|пюр|рис|гречк|макарон|картоф)/i },
+      { rank: 3, match: /(салат|закуск|овощ)/i },
+      { rank: 4, match: /(выпеч|самс|чебурек|пирож|хлеб|лепеш|десерт)/i },
+      { rank: 5, match: /(напит|компот|морс|чай|кофе|сок|вод|лимонад)/i },
+    ];
+
+    function normalizeCategoryName(raw) {
+      return String(raw || 'Меню')
+        .replace(/ё/gi, 'е')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function getCategoryRank(category) {
+      const norm = normalizeCategoryName(category).toLowerCase();
+      for (const rule of CATEGORY_RANK_RULES) {
+        if (rule.match.test(norm)) return rule.rank;
+      }
+      return 999;
+    }
+
+    function compareCategories(a, b) {
+      const ra = getCategoryRank(a);
+      const rb = getCategoryRank(b);
+      if (ra !== rb) return ra - rb;
+      return normalizeCategoryName(a).localeCompare(normalizeCategoryName(b), 'ru');
+    }
 
     let activeDay = DAYS[Math.min(Math.max(new Date().getDay() - 1, 0), 4)];
     const itemsById = new Map();
@@ -402,15 +433,12 @@
       for (const row of rows) {
         const key = String(row.id);
         itemsById.set(key, row);
-        const cat = row.category || 'Меню';
+        const cat = normalizeCategoryName(row.category || 'Меню');
         if (!grouped.has(cat)) grouped.set(cat, []);
         grouped.get(cat).push(row);
       }
 
-      const categories = [
-        ...CATEGORY_ORDER.filter((c) => grouped.has(c)),
-        ...[...grouped.keys()].filter((c) => !CATEGORY_ORDER.includes(c)),
-      ];
+      const categories = [...grouped.keys()].sort(compareCategories);
 
       menuRoot.innerHTML = '';
       for (const cat of categories) {
