@@ -3,558 +3,463 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>АШХАНЕ — Меню</title>
+  <title>Ашхане — Мобильное меню</title>
   <style>
     :root {
-      --paper: #f6f1e7;
-      --ink: #2b2622;
-      --muted: #6f665d;
-      --rule: #c9beae;
-      --accent: #7a2e1d;
+      --bg: #f6f3ed;
+      --card: #ffffff;
+      --text: #1c1b18;
+      --muted: #6c675f;
+      --accent: #9e3b24;
+      --border: #e3ddd2;
+      --ok: #1f6f43;
+      --err: #a62626;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 0 0 92px;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
     }
 
-    .header {
+    header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: var(--paper);
-      border-bottom: 2px solid var(--ink);
-      padding: 12px 14px 10px;
+      z-index: 10;
+      background: rgba(246, 243, 237, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
     }
 
-    .header h1 {
-      margin: 0;
-      font-size: 24px;
-      font-weight: 400;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      text-align: center;
+    .head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
     }
 
-    .header .meta {
-      margin-top: 3px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    h1 { margin: 0; font-size: 20px; }
+    a { color: var(--accent); font-size: 13px; text-decoration: none; }
 
     .days {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--rule);
-      background: #efe9dc;
-      -webkit-overflow-scrolling: touch;
     }
 
     .day-btn {
-      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
       padding: 7px 12px;
-      border: 1px solid var(--ink);
-      background: transparent;
-      color: var(--ink);
-      font-family: inherit;
+      border-radius: 999px;
       font-size: 13px;
-      cursor: pointer;
+      white-space: nowrap;
     }
 
     .day-btn.active {
-      background: var(--ink);
-      color: var(--paper);
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }
 
-    #menuRoot { padding: 10px 14px 18px; }
+    main { padding: 14px; }
 
-    .section { margin-bottom: 18px; }
-
-    .section-title {
-      margin: 0 0 8px;
+    .cat {
+      margin: 18px 0 8px;
+      font-size: 16px;
+      border-bottom: 1px solid var(--border);
       padding-bottom: 4px;
-      border-bottom: 1px solid var(--rule);
-      font-size: 14px;
-      font-weight: 400;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--accent);
     }
+
+    .cat:first-child { margin-top: 0; }
 
     .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 9px 0;
-      border-bottom: 1px dotted var(--rule);
-    }
-
-    .item-main { flex: 1; min-width: 0; }
-    .item-name { display: block; font-size: 15px; line-height: 1.25; }
-    .item-price { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
-
-    .qty-controls {
-      display: inline-flex;
       align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+      gap: 10px;
     }
 
-    .qty-btn {
-      width: 30px;
-      height: 30px;
-      border: 1px solid var(--ink);
-      background: transparent;
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 16px;
-      line-height: 1;
-      cursor: pointer;
-    }
+    .name { font-size: 15px; font-weight: 600; }
+    .price { font-size: 13px; color: var(--accent); font-weight: 700; margin-top: 2px; }
 
-    .qty-val {
-      min-width: 18px;
-      text-align: center;
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      padding: 8px 12px;
       font-size: 14px;
+      font-weight: 600;
     }
 
-    .empty {
-      color: var(--muted);
-      font-style: italic;
-      padding: 16px 0;
-    }
-
-    .footer {
-      padding: 12px 14px;
-      border-top: 1px solid var(--rule);
-      font-size: 13px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .footer a { color: var(--ink); text-decoration: none; }
-
-    .order-bar {
+    .sticky-bar {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      background: var(--ink);
-      color: var(--paper);
+      background: var(--card);
+      border-top: 1px solid var(--border);
       padding: 10px 14px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      z-index: 30;
+      align-items: center;
+      z-index: 20;
     }
 
-    .order-bar[hidden] { display: none; }
-
-    .order-summary { font-size: 14px; }
-
-    .order-btns { display: flex; gap: 6px; }
-
-    .btn {
-      padding: 8px 12px;
-      border: 1px solid var(--paper);
-      background: transparent;
-      color: var(--paper);
-      font-family: inherit;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .btn.primary {
-      background: var(--paper);
-      color: var(--ink);
-      font-weight: 700;
-    }
-
-    .modal-backdrop {
+    .sheet {
+      display: none;
       position: fixed;
       inset: 0;
-      background: rgba(43, 38, 34, 0.58);
-      display: flex;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 30;
       align-items: flex-end;
-      justify-content: center;
-      z-index: 50;
     }
 
-    .modal-backdrop[hidden] { display: none; }
+    .sheet.open { display: flex; }
 
-    .modal {
+    .sheet-body {
       width: 100%;
-      max-width: 520px;
-      background: var(--paper);
-      border-top: 2px solid var(--ink);
-      padding: 18px 16px 22px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 16px 16px 0 0;
+      padding: 16px;
     }
 
-    .modal h3 {
-      margin: 0 0 12px;
-      font-size: 17px;
-      font-weight: 400;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
     }
 
-    .field { margin-bottom: 12px; }
+    .qty-box { display: flex; gap: 6px; align-items: center; }
 
-    .field label {
-      display: block;
-      margin-bottom: 4px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
+    .qty-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 6px;
+      padding: 3px 8px;
     }
 
-    .field input {
+    .field {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--rule);
-      background: #fff;
-      color: var(--ink);
-      font-family: inherit;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 8px;
       font-size: 15px;
     }
 
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .modal-actions .btn {
-      flex: 1;
-      border-color: var(--ink);
-      color: var(--ink);
-    }
-
-    .modal-actions .btn.primary {
-      background: var(--ink);
-      color: var(--paper);
-    }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 70px;
-      transform: translateX(-50%);
-      background: var(--accent);
-      color: #fff;
-      padding: 9px 14px;
-      font-size: 13px;
-      z-index: 60;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      white-space: nowrap;
-    }
-
-    .toast.show { opacity: 1; }
+    .status { margin-top: 10px; font-size: 14px; }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+    .muted { color: var(--muted); font-size: 14px; }
   </style>
 </head>
 <body>
-  <header class="header">
-    <h1>АШХАНЕ</h1>
-    <div class="meta">ул. Кубанская, 16 · 9:00–15:00</div>
-    <nav class="days" id="daysNav" aria-label="Дни недели"></nav>
+  <header>
+    <div class="head-row">
+      <h1>Ашхане</h1>
+      <a href="/">Полная версия</a>
+    </div>
+    <div id="daysBar" class="days"></div>
   </header>
 
-  <main id="menuRoot">Загрузка меню...</main>
+  <main id="menuContainer">
+    <div class="muted">Загрузка меню...</div>
+  </main>
 
-  <footer class="footer">
-    <span>Обеды на заказ</span>
-    <a href="tel:+79788623749">+7 (978) 862-37-49</a>
-  </footer>
+  <div class="sticky-bar">
+    <div>
+      <div id="barCount" style="font-weight:700;">0 блюд</div>
+      <div id="barTotal" class="muted">0 ₽</div>
+    </div>
+    <button class="btn" id="openCartBtn" type="button">Корзина</button>
+  </div>
 
-  <div class="order-bar" id="orderBar" hidden>
-    <div class="order-summary" id="orderSummary">Выбрано: 0 · 0 ₽</div>
-    <div class="order-btns">
-      <button class="btn" id="clearOrder" type="button">Сброс</button>
-      <button class="btn primary" id="orderAndCall" type="button">Заказать</button>
+  <div id="cartSheet" class="sheet">
+    <div class="sheet-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;font-size:18px;">Ваш заказ</h2>
+        <button class="qty-btn" id="closeCartBtn" type="button">Закрыть</button>
+      </div>
+      <div id="cartList" class="muted">Корзина пуста</div>
+      <form id="orderForm">
+        <input class="field" id="customerName" type="text" placeholder="Ваше имя" required />
+        <input class="field" id="customerPhone" type="tel" placeholder="Телефон (+7...)" required />
+        <input class="field" id="customerAddress" type="text" placeholder="Адрес доставки / самовывоз" />
+        <input class="field" id="orderComment" type="text" placeholder="Комментарий" />
+        <button class="btn" id="submitOrderBtn" type="submit" style="width:100%;margin-top:12px;">Отправить заказ</button>
+      </form>
+      <div id="orderStatus" class="status"></div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="orderModal" hidden>
-    <form class="modal" id="orderForm">
-      <h3>Оформление заказа</h3>
-      <div class="field">
-        <label for="customerName">Имя</label>
-        <input id="customerName" name="customer_name" type="text" required placeholder="Ведите свое имя" />
-      </div>
-      <div class="field">
-        <label for="customerAddress">Адрес проживания / доставки</label>
-        <input id="customerAddress" name="address" type="text" required placeholder="Улица, дом, подъезд или ориентир" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn" id="cancelOrderModal" type="button">Отмена</button>
-        <button class="btn primary" id="submitOrderModal" type="submit">Заказать и позвонить</button>
-      </div>
-    </form>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
   <script>
-    const DAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница'];
-    const PHONE_NUMBER = '+79788623749';
-
-    // Жёсткий порядок категорий: всегда сначала первые блюда, затем вторые, гарниры, салаты, выпечка, напитки.
-    const CATEGORY_RANK_RULES = [
-      { rank: 0, match: /(перв|суп|борщ|солянк|ух|харчо|лагман|шурп)/i },
-      { rank: 1, match: /(втор|горяч|основн|мяс|куриц|рыб|плов|мант|шашлык)/i },
-      { rank: 2, match: /(гарнир|пюр|рис|гречк|макарон|картоф)/i },
-      { rank: 3, match: /(салат|закуск|овощ)/i },
-      { rank: 4, match: /(выпеч|самс|чебурек|пирож|хлеб|лепеш|десерт)/i },
-      { rank: 5, match: /(напит|компот|морс|чай|кофе|сок|вод|лимонад)/i },
+    const DAYS = [
+      { key: 'mon', label: 'Понедельник' },
+      { key: 'tue', label: 'Вторник' },
+      { key: 'wed', label: 'Среда' },
+      { key: 'thu', label: 'Четверг' },
+      { key: 'fri', label: 'Пятница' },
+      { key: 'sat', label: 'Суббота' },
+      { key: 'sun', label: 'Воскресенье' },
     ];
 
-    function normalizeCategoryName(raw) {
-      return String(raw || 'Меню')
-        .replace(/ё/gi, 'е')
-        .replace(/\s+/g, ' ')
-        .trim();
+    const CATEGORY_ORDER = ['Супы', 'Горячее', 'Салаты', 'Выпечка', 'Напитки'];
+    const STORAGE_KEY = 'ashhane_cart_v1';
+
+    function getDefaultDay() {
+      const map = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+      return map[new Date().getDay()] || 'thu';
     }
 
-    function getCategoryRank(category) {
-      const norm = normalizeCategoryName(category).toLowerCase();
-      for (const rule of CATEGORY_RANK_RULES) {
-        if (rule.match.test(norm)) return rule.rank;
+    let activeDay = getDefaultDay();
+    let cart = loadCart();
+
+    function loadCart() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
       }
-      return 999;
     }
 
-    function compareCategories(a, b) {
-      const ra = getCategoryRank(a);
-      const rb = getCategoryRank(b);
-      if (ra !== rb) return ra - rb;
-      return normalizeCategoryName(a).localeCompare(normalizeCategoryName(b), 'ru');
+    function saveCart() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
     }
 
-    let activeDay = DAYS[Math.min(Math.max(new Date().getDay() - 1, 0), 4)];
-    const itemsById = new Map();
-    const cart = new Map();
-
-    const daysNav = document.getElementById('daysNav');
-    const menuRoot = document.getElementById('menuRoot');
-    const orderBar = document.getElementById('orderBar');
-    const orderSummary = document.getElementById('orderSummary');
-    const toastEl = document.getElementById('toast');
-
-    const orderModal = document.getElementById('orderModal');
-    const orderForm = document.getElementById('orderForm');
-    const customerNameInput = document.getElementById('customerName');
-    const customerAddressInput = document.getElementById('customerAddress');
-
-    function formatRub(val) {
-      const n = Number(val) || 0;
-      return `${Number.isInteger(n) ? n : n.toFixed(2)} ₽`;
-    }
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    function formatPrice(v) {
+      const n = Number(v) || 0;
+      return `${n.toFixed(n % 1 === 0 ? 0 : 2)} ₽`;
     }
 
     function renderDays() {
-      daysNav.innerHTML = '';
-      for (const day of DAYS) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'day-btn' + (day === activeDay ? ' active' : '');
-        btn.textContent = day;
-        btn.onclick = () => {
-          activeDay = day;
+      const bar = document.getElementById('daysBar');
+      bar.innerHTML = '';
+      for (const d of DAYS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `day-btn${d.key === activeDay ? ' active' : ''}`;
+        b.textContent = d.label;
+        b.addEventListener('click', () => {
+          activeDay = d.key;
           renderDays();
-          loadMenu(day);
-        };
-        daysNav.appendChild(btn);
+          loadMenu(activeDay);
+        });
+        bar.appendChild(b);
       }
-    }
-
-    function syncAllQtyLabels() {
-      document.querySelectorAll('.qty-val[data-id]').forEach((el) => {
-        const qty = cart.get(String(el.dataset.id)) || 0;
-        el.textContent = String(qty);
-      });
-    }
-
-    function updateOrderBar() {
-      let count = 0;
-      let total = 0;
-      for (const [id, qty] of cart.entries()) {
-        const item = itemsById.get(id);
-        if (!item || qty <= 0) continue;
-        count += qty;
-        total += Number(item.price) * qty;
-      }
-      if (count === 0) {
-        orderBar.hidden = true;
-        return;
-      }
-      orderBar.hidden = false;
-      orderSummary.textContent = `Выбрано: ${count} · ${formatRub(total)}`;
-    }
-
-    function changeQty(id, delta) {
-      const key = String(id);
-      const next = Math.max(0, (cart.get(key) || 0) + delta);
-      if (next === 0) cart.delete(key);
-      else cart.set(key, next);
-      syncAllQtyLabels();
-      updateOrderBar();
     }
 
     function renderMenu(rows) {
-      itemsById.clear();
-      if (!Array.isArray(rows) || rows.length === 0) {
-        menuRoot.innerHTML = '<div class="empty">На этот день позиции не добавлены.</div>';
+      const container = document.getElementById('menuContainer');
+      const items = Array.isArray(rows) ? rows : [];
+
+      if (items.length === 0) {
+        container.innerHTML = '<div class="muted">На выбранный день блюд нет.</div>';
         return;
       }
 
       const grouped = new Map();
-      for (const row of rows) {
-        const key = String(row.id);
-        itemsById.set(key, row);
-        const cat = normalizeCategoryName(row.category || 'Меню');
+      for (const item of items) {
+        const cat = (item.category || 'Разное').trim();
         if (!grouped.has(cat)) grouped.set(cat, []);
-        grouped.get(cat).push(row);
+        grouped.get(cat).push(item);
       }
 
-      const categories = [...grouped.keys()].sort(compareCategories);
+      const cats = Array.from(grouped.keys()).sort((a, b) => {
+        const ia = CATEGORY_ORDER.indexOf(a);
+        const ib = CATEGORY_ORDER.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b, 'ru');
+      });
 
-      menuRoot.innerHTML = '';
-      for (const cat of categories) {
-        const sec = document.createElement('section');
-        sec.className = 'section';
-        sec.innerHTML = `<h2 class="section-title">${cat}</h2>`;
+      container.innerHTML = '';
+      for (const cat of cats) {
+        const title = document.createElement('h2');
+        title.className = 'cat';
+        title.textContent = cat;
+        container.appendChild(title);
 
         for (const item of grouped.get(cat)) {
-          const id = String(item.id);
-          const qty = cart.get(id) || 0;
-          const rowEl = document.createElement('div');
-          rowEl.className = 'item';
-          rowEl.innerHTML = `
-            <span class="item-main">
-              <span class="item-name">${item.name}</span>
-              <span class="item-price">${formatRub(item.price)}</span>
-            </span>
-            <span class="qty-controls">
-              <button class="qty-btn" type="button" data-delta="-1">−</button>
-              <span class="qty-val" data-id="${id}">${qty}</span>
-              <button class="qty-btn" type="button" data-delta="1">+</button>
-            </span>
-          `;
-          rowEl.querySelectorAll('.qty-btn').forEach((btn) => {
-            btn.onclick = () => changeQty(id, Number(btn.dataset.delta));
-          });
-          sec.appendChild(rowEl);
+          const price = Number(item.price) || 0;
+          const row = document.createElement('div');
+          row.className = 'item';
+
+          const info = document.createElement('div');
+          const name = document.createElement('div');
+          name.className = 'name';
+          name.textContent = item.name;
+          const priceEl = document.createElement('div');
+          priceEl.className = 'price';
+          priceEl.textContent = formatPrice(price);
+          info.append(name, priceEl);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn';
+          btn.textContent = '+';
+          btn.addEventListener('click', () => addToCart({ id: item.id, name: item.name, price }));
+
+          row.append(info, btn);
+          container.appendChild(row);
         }
-        menuRoot.appendChild(sec);
       }
     }
 
-    async function loadMenu(day) {
-      menuRoot.textContent = 'Загрузка меню...';
+    async function loadMenu(dayKey) {
+      const container = document.getElementById('menuContainer');
+      container.innerHTML = '<div class="muted">Загрузка меню...</div>';
+
+      const dayObj = DAYS.find((d) => d.key === dayKey) || DAYS[3];
       try {
-        const res = await fetch(`/api/menu/${encodeURIComponent(day)}`);
+        const res = await fetch(`/api/menu/${encodeURIComponent(dayObj.label)}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const rows = await res.json();
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : (data.items || []);
         renderMenu(rows);
-      } catch {
-        menuRoot.innerHTML = '<div class="empty">Не удалось загрузить меню.</div>';
+      } catch (err) {
+        container.innerHTML = `<div class="status err">Ошибка загрузки: ${err.message}</div>`;
       }
     }
 
-    function collectOrderItems() {
-      const items = [];
-      for (const [id, qty] of cart.entries()) {
-        const item = itemsById.get(id);
-        if (!item || qty <= 0) continue;
-        items.push({
-          id: item.id,
-          name: item.name,
-          qty,
-          price: Number(item.price) || 0,
-        });
-      }
-      return items;
+    function addToCart(dish) {
+      const ex = cart.find((x) => x.name === dish.name && x.price === dish.price);
+      if (ex) ex.qty += 1;
+      else cart.push({ id: dish.id, name: dish.name, price: dish.price, qty: 1 });
+      saveCart();
+      renderCart();
     }
 
-    document.getElementById('clearOrder').onclick = () => {
-      cart.clear();
-      syncAllQtyLabels();
-      updateOrderBar();
-    };
+    function changeQty(idx, delta) {
+      if (!cart[idx]) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      saveCart();
+      renderCart();
+    }
 
-    document.getElementById('orderAndCall').onclick = () => {
-      if (collectOrderItems().length === 0) return;
-      orderModal.hidden = false;
-      customerNameInput.focus();
-    };
+    function renderCart() {
+      const count = cart.reduce((s, x) => s + x.qty, 0);
+      const total = cart.reduce((s, x) => s + x.qty * x.price, 0);
+      document.getElementById('barCount').textContent = `${count} блюд`;
+      document.getElementById('barTotal').textContent = formatPrice(total);
 
-    document.getElementById('cancelOrderModal').onclick = () => {
-      orderModal.hidden = true;
-    };
+      const list = document.getElementById('cartList');
+      if (cart.length === 0) {
+        list.className = 'muted';
+        list.textContent = 'Корзина пуста';
+        return;
+      }
 
-    orderModal.addEventListener('click', (e) => {
-      if (e.target === orderModal) orderModal.hidden = true;
-    });
+      list.className = '';
+      list.innerHTML = '';
+      cart.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'cart-row';
 
-    orderForm.onsubmit = async (e) => {
+        const label = document.createElement('div');
+        label.textContent = `${item.name} (${formatPrice(item.price * item.qty)})`;
+
+        const box = document.createElement('div');
+        box.className = 'qty-box';
+
+        const minus = document.createElement('button');
+        minus.type = 'button';
+        minus.className = 'qty-btn';
+        minus.textContent = '−';
+        minus.addEventListener('click', () => changeQty(idx, -1));
+
+        const q = document.createElement('span');
+        q.textContent = String(item.qty);
+
+        const plus = document.createElement('button');
+        plus.type = 'button';
+        plus.className = 'qty-btn';
+        plus.textContent = '+';
+        plus.addEventListener('click', () => changeQty(idx, 1));
+
+        box.append(minus, q, plus);
+        row.append(label, box);
+        list.appendChild(row);
+      });
+    }
+
+    const sheet = document.getElementById('cartSheet');
+    document.getElementById('openCartBtn').addEventListener('click', () => sheet.classList.add('open'));
+    document.getElementById('closeCartBtn').addEventListener('click', () => sheet.classList.remove('open'));
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.classList.remove('open'); });
+
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const items = collectOrderItems();
-      const customer_name = customerNameInput.value.trim();
-      const address = customerAddressInput.value.trim();
-      if (!items.length || !customer_name || !address) return;
+      const statusEl = document.getElementById('orderStatus');
+      const btn = document.getElementById('submitOrderBtn');
+      if (cart.length === 0) {
+        statusEl.className = 'status err';
+        statusEl.textContent = 'Корзина пуста.';
+        return;
+      }
 
-      const submitBtn = document.getElementById('submitOrderModal');
-      submitBtn.disabled = true;
+      const dayObj = DAYS.find((d) => d.key === activeDay) || DAYS[3];
+      const payload = {
+        dayKey: dayObj.key,
+        dayLabel: dayObj.label,
+        customerName: document.getElementById('customerName').value.trim(),
+        phone: document.getElementById('customerPhone').value.trim(),
+        address: document.getElementById('customerAddress').value.trim(),
+        comment: document.getElementById('orderComment').value.trim(),
+        items: cart.map((x) => ({ name: x.name, qty: x.qty, price: x.price })),
+      };
+
+      btn.disabled = true;
+      statusEl.className = 'status';
+      statusEl.textContent = 'Отправка...';
 
       try {
         const res = await fetch('/api/order', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ day: activeDay, customer_name, address, items }),
-          keepalive: true,
+          body: JSON.stringify(payload),
         });
-        if (!res.ok) throw new Error('Order failed');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
 
-        orderModal.hidden = true;
-        orderForm.reset();
-        cart.clear();
-        syncAllQtyLabels();
-        updateOrderBar();
-        showToast('Заказ сохранён — звоним...');
-
-        setTimeout(() => {
-          window.location.href = `tel:${PHONE_NUMBER}`;
-        }, 200);
-      } catch {
-        showToast('Не удалось отправить заказ');
+        cart = [];
+        saveCart();
+        renderCart();
+        e.target.reset();
+        statusEl.className = 'status ok';
+        statusEl.textContent = data.smsSent
+          ? `Заказ принят (${formatPrice(data.total)}). SMS отправлено.`
+          : `Заказ принят (${formatPrice(data.total)}), SMS не отправлено.`;
+      } catch (err) {
+        statusEl.className = 'status err';
+        statusEl.textContent = `Ошибка: ${err.message}`;
       } finally {
-        submitBtn.disabled = false;
+        btn.disabled = false;
       }
-    };
+    });
 
     renderDays();
+    renderCart();
     loadMenu(activeDay);
   </script>
 </body>
