@@ -104,7 +104,7 @@ function formatOrderText(day, customerName, address, items, total) {
 }
 
 async function sendTelegramOrder(text) {
-  const TG_BOT_TOKEN = (process.env.TG_BOT_TOKEN || '9206523581:AAEoyG-_phaDlzUtPUpRt14gWGJeddFW01E').trim();
+  const TG_BOT_TOKEN = (process.env.TG_BOT_TOKEN || '').trim();
   const TG_CHAT_ID = (process.env.TG_CHAT_ID || '2025562314').trim();
   if (!token || !chatId) return false;
 
