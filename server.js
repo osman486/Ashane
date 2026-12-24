@@ -19,6 +19,16 @@ const pool = new pg.Pool({
   ssl: process.env.PGSSL === 'false' ? false : { rejectUnauthorized: false },
 });
 
+const DAY_ALIASES = {
+  понедельник: ['понедельник', 'mon', 'monday', '1'],
+  вторник: ['вторник', 'tue', 'tuesday', '2'],
+  среда: ['среда', 'wed', 'wednesday', '3'],
+  четверг: ['четверг', 'thu', 'thursday', '4'],
+  пятница: ['пятница', 'fri', 'friday', '5'],
+  суббота: ['суббота', 'sat', 'saturday', '6'],
+  воскресенье: ['воскресенье', 'sun', 'sunday', '7'],
+};
+
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(__dirname));
 
@@ -76,6 +86,8 @@ async function sendSmsOrder(payload) {
   return { ok: true, data };
 }
 
+app.get('/favicon.ico', (_req, res) => res.status(204).end());
+
 app.get('/api/health', async (_req, res) => {
   try {
     await pool.query('SELECT 1');
@@ -98,6 +110,29 @@ app.get('/api/menu', async (_req, res) => {
   } catch (err) {
     console.error('Menu load error:', err);
     res.status(500).json({ error: 'Failed to load menu' });
+  }
+});
+
+app.get('/api/menu/:day', async (req, res) => {
+  const rawDay = decodeURIComponent(req.params.day || '').trim().toLowerCase();
+  const matchedGroup = Object.entries(DAY_ALIASES).find(
+    ([key, aliases]) => key === rawDay || aliases.includes(rawDay)
+  );
+  const candidates = matchedGroup ? [matchedGroup[0], ...matchedGroup[1]] : [rawDay];
+
+  try {
+    const result = await pool.query(
+      `SELECT id, day_key, category, name, description, price, weight, sort_order, is_available
+       FROM public.menu_items
+       WHERE COALESCE(is_available, true) = true
+         AND LOWER(COALESCE(day_key, '')) = ANY($1::text[])
+       ORDER BY sort_order ASC, id ASC`,
+      [candidates]
+    );
+    res.json({ day: rawDay, items: result.rows });
+  } catch (err) {
+    console.error('Menu by day load error:', err);
+    res.status(500).json({ error: 'Failed to load menu for day' });
   }
 });
 
