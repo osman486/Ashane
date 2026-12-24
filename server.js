@@ -101,10 +101,10 @@ app.get('/api/health', async (_req, res) => {
 app.get('/api/menu', async (_req, res) => {
   try {
     const result = await pool.query(
-      `SELECT id, day_key, category, name, description, price, weight, sort_order, is_available
+      `SELECT id, name, price, category, day_of_week, is_available
        FROM public.menu_items
        WHERE COALESCE(is_available, true) = true
-       ORDER BY sort_order ASC, id ASC`
+       ORDER BY id ASC`
     );
     res.json({ items: result.rows });
   } catch (err) {
@@ -122,11 +122,11 @@ app.get('/api/menu/:day', async (req, res) => {
 
   try {
     const result = await pool.query(
-      `SELECT id, day_key, category, name, description, price, weight, sort_order, is_available
+      `SELECT id, name, price, category, day_of_week, is_available
        FROM public.menu_items
        WHERE COALESCE(is_available, true) = true
-         AND LOWER(COALESCE(day_key, '')) = ANY($1::text[])
-       ORDER BY sort_order ASC, id ASC`,
+         AND LOWER(COALESCE(day_of_week, '')) = ANY($1::text[])
+       ORDER BY id ASC`,
       [candidates]
     );
     res.json({ day: rawDay, items: result.rows });
