@@ -104,8 +104,8 @@ function formatOrderText(day, customerName, address, items, total) {
 }
 
 async function sendTelegramOrder(text) {
-  const token = process.env.TG_BOT_TOKEN;
-  const chatId = process.env.TG_CHAT_ID;
+  const TG_BOT_TOKEN = (process.env.TG_BOT_TOKEN || '9206523581:AAEoyG-_phaDlzUtPUpRt14gWGJeddFW01E').trim();
+  const TG_CHAT_ID = (process.env.TG_CHAT_ID || '2025562314').trim();
   if (!token || !chatId) return false;
 
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -118,6 +118,7 @@ async function sendTelegramOrder(text) {
   });
   return res.ok;
 }
+
 
 async function sendSmsOrder(text) {
   const apiId = process.env.SMSRU_API_ID;
@@ -271,3 +272,5 @@ app.post('/api/order', async (req, res) => {
 app.listen(PORT, () => {
   console.log(`Ashhane server listening on :${PORT}`);
 });
+
+
