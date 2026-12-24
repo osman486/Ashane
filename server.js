@@ -1,10 +1,6 @@
-import express from 'express';
-import pg from 'pg';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const express = require('express');
+const pg = require('pg');
+const path = require('path');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
