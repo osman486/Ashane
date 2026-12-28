@@ -207,4 +207,77 @@ app.post('/api/order', async (req, res) => {
       qty: Math.max(1, Number(item.qty || 1)),
       price: Math.max(0, Number(item.price || 0)),
     }))
-    .filter((item) => item.name.
+    .filter((item) => item.name.length > 0);
+
+  if (normalizedItems.length === 0) {
+    return res.status(400).json({ error: 'Invalid order items' });
+  }
+
+  const total = normalizedItems.reduce((sum, item) => sum + item.qty * item.price, 0);
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    await client.query(
+      `INSERT INTO public.order_counters (order_date, orders_count, revenue_sum, tg_sent_count, last_tg_ok, updated_at)
+       VALUES (CURRENT_DATE, 1, $1, 0, false, NOW())
+       ON CONFLICT (order_date)
+       DO UPDATE SET
+         orders_count = public.order_counters.orders_count + 1,
+         revenue_sum = public.order_counters.revenue_sum + EXCLUDED.revenue_sum,
+         updated_at = NOW()`,
+      [total]
+    );
+
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    console.error('Order DB error:', err);
+    return res.status(500).json({ error: 'Failed to save order' });
+  } finally {
+    client.release();
+  }
+
+  const orderPayload = {
+    dayKey,
+    dayLabel,
+    customerName: cleanName || 'Без имени',
+    phone: cleanPhone,
+    address: cleanAddress,
+    comment: cleanComment,
+    items: normalizedItems,
+    total,
+  };
+
+  let emailResult = { ok: false };
+  try {
+    emailResult = await sendEmailOrder(orderPayload);
+  } catch (err) {
+    console.error('Email notify error:', err);
+  }
+
+  let smsResult = { ok: false };
+  if (SMS_API_KEY) {
+    try {
+      smsResult = await sendSmsOrder(orderPayload);
+    } catch (err) {
+      console.error('SMS notify error:', err);
+    }
+  }
+
+  return res.json({
+    ok: true,
+    total,
+    emailSent: Boolean(emailResult.ok),
+    smsSent: Boolean(smsResult.ok),
+  });
+});
+
+app.get('/', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+app.listen(PORT, () => {
+  console.log(`Ashhane server listening on :${PORT}`);
+});
