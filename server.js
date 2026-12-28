@@ -1,20 +1,13 @@
 const express = require('express');
 const pg = require('pg');
 const path = require('path');
-const nodemailer = require('nodemailer');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 
 const DATABASE_URL = process.env.DATABASE_URL;
 const SMS_API_KEY = (process.env.SMS_API_KEY || '').trim();
-const SMS_PHONE = (process.env.SMS_PHONE || '79788623749').replace(/\D/g, '');
-
-const SMTP_HOST = (process.env.SMTP_HOST || '').trim();
-const SMTP_PORT = Number(process.env.SMTP_PORT || 465);
-const SMTP_USER = (process.env.SMTP_USER || '').trim();
-const SMTP_PASS = (process.env.SMTP_PASS || '').trim();
-const ORDER_EMAIL_TO = (process.env.ORDER_EMAIL_TO || SMTP_USER).trim();
+const SMS_PHONE = (process.env.SMS_PHONE || '79788623719').replace(/\D/g, '');
 
 if (!DATABASE_URL) {
   console.error('DATABASE_URL is required');
@@ -25,18 +18,6 @@ const pool = new pg.Pool({
   connectionString: DATABASE_URL,
   ssl: process.env.PGSSL === 'false' ? false : { rejectUnauthorized: false },
 });
-
-const mailTransporter = (SMTP_HOST && SMTP_USER && SMTP_PASS)
-  ? nodemailer.createTransport({
-      host: SMTP_HOST,
-      port: SMTP_PORT,
-      secure: SMTP_PORT === 465,
-      auth: {
-        user: SMTP_USER,
-        pass: SMTP_PASS,
-      },
-    })
-  : null;
 
 const DAY_ALIASES = {
   понедельник: ['понедельник', 'mon', 'monday', '1'],
@@ -51,7 +32,7 @@ const DAY_ALIASES = {
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(__dirname));
 
-function formatOrderText(payload) {
+function formatOrderSms(payload) {
   const {
     dayLabel = 'Меню',
     customerName = 'Не указано',
@@ -76,35 +57,13 @@ function formatOrderText(payload) {
   return lines.join('\n').slice(0, 700);
 }
 
-async function sendEmailOrder(payload) {
-  if (!mailTransporter || !ORDER_EMAIL_TO) {
-    console.warn('SMTP is not configured; email skipped');
-    return { ok: false, reason: 'missing_smtp_config' };
-  }
-
-  const text = formatOrderText(payload);
-  const subject = `Новый заказ АШХАНЕ — ${payload.dayLabel || 'Меню'} (${payload.total || 0} р)`;
-
-  try {
-    await mailTransporter.sendMail({
-      from: `"АШХАНЕ Заказы" <${SMTP_USER}>`,
-      to: ORDER_EMAIL_TO,
-      subject,
-      text,
-    });
-    return { ok: true };
-  } catch (err) {
-    console.error('Email send error:', err);
-    return { ok: false, reason: err.message };
-  }
-}
-
 async function sendSmsOrder(payload) {
   if (!SMS_API_KEY) {
+    console.warn('SMS_API_KEY is missing; SMS skipped');
     return { ok: false, reason: 'missing_api_key' };
   }
 
-  const text = formatOrderText(payload);
+  const text = formatOrderSms(payload);
   const body = new URLSearchParams({
     api_id: SMS_API_KEY,
     to: SMS_PHONE,
@@ -132,11 +91,7 @@ app.get('/favicon.ico', (_req, res) => res.status(204).end());
 app.get('/api/health', async (_req, res) => {
   try {
     await pool.query('SELECT 1');
-    res.json({
-      ok: true,
-      smsConfigured: Boolean(SMS_API_KEY),
-      emailConfigured: Boolean(mailTransporter && ORDER_EMAIL_TO),
-    });
+    res.json({ ok: true, smsConfigured: Boolean(SMS_API_KEY) });
   } catch (err) {
     console.error('Health check failed:', err);
     res.status(500).json({ ok: false });
@@ -239,37 +194,25 @@ app.post('/api/order', async (req, res) => {
     client.release();
   }
 
-  const orderPayload = {
-    dayKey,
-    dayLabel,
-    customerName: cleanName || 'Без имени',
-    phone: cleanPhone,
-    address: cleanAddress,
-    comment: cleanComment,
-    items: normalizedItems,
-    total,
-  };
-
-  let emailResult = { ok: false };
-  try {
-    emailResult = await sendEmailOrder(orderPayload);
-  } catch (err) {
-    console.error('Email notify error:', err);
-  }
-
   let smsResult = { ok: false };
-  if (SMS_API_KEY) {
-    try {
-      smsResult = await sendSmsOrder(orderPayload);
-    } catch (err) {
-      console.error('SMS notify error:', err);
-    }
+  try {
+    smsResult = await sendSmsOrder({
+      dayKey,
+      dayLabel,
+      customerName: cleanName || 'Без имени',
+      phone: cleanPhone,
+      address: cleanAddress,
+      comment: cleanComment,
+      items: normalizedItems,
+      total,
+    });
+  } catch (err) {
+    console.error('SMS notify error:', err);
   }
 
   return res.json({
     ok: true,
     total,
-    emailSent: Boolean(emailResult.ok),
     smsSent: Boolean(smsResult.ok),
   });
 });
