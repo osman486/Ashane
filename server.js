@@ -44,6 +44,15 @@ async function initDb() {
       total NUMERIC(10, 2) NOT NULL DEFAULT 0,
       status TEXT NOT NULL DEFAULT 'new'
     );
+    ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+    ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS day_label TEXT NOT NULL DEFAULT 'Сегодня';
+    ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS customer_name TEXT NOT NULL DEFAULT 'Без имени';
+    ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS phone TEXT DEFAULT '';
+    ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS address TEXT DEFAULT '';
+    ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS comment TEXT DEFAULT '';
+    ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS items_json JSONB NOT NULL DEFAULT '[]'::jsonb;
+    ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS total NUMERIC(10, 2) NOT NULL DEFAULT 0;
+    ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'new';
   `);
 }
 
@@ -293,3 +302,4 @@ initDb()
     console.error('Failed to init DB:', err);
     process.exit(1);
   });
+
