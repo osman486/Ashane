@@ -53,6 +53,15 @@ async function initDb() {
     ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS items_json JSONB NOT NULL DEFAULT '[]'::jsonb;
     ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS total NUMERIC(10, 2) NOT NULL DEFAULT 0;
     ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'new';
+    DO $$
+    BEGIN
+      IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'orders' AND column_name = 'day_of_week'
+      ) THEN
+        ALTER TABLE public.orders ALTER COLUMN day_of_week DROP NOT NULL;
+      END IF;
+    END $$;
   `);
 }
 
@@ -161,8 +170,8 @@ app.post('/api/order', async (req, res) => {
     await client.query('BEGIN');
 
     await client.query(
-      `INSERT INTO public.orders (day_label, customer_name, phone, address, comment, items_json, total)
-       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)`,
+      `INSERT INTO public.orders (day_label, day_of_week, customer_name, phone, address, comment, items_json, total)
+       VALUES ($1, $1, $2, $3, $4, $5, $6::jsonb, $7)`,
       [dayLabel, cleanName, cleanPhone, cleanAddress, cleanComment, JSON.stringify(normalizedItems), total]
     );
 
@@ -302,4 +311,5 @@ initDb()
     console.error('Failed to init DB:', err);
     process.exit(1);
   });
+
 
