@@ -19,6 +19,7 @@
     .card { background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .card-head { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; gap: 8px; flex-wrap: wrap; }
     .meta { font-size: 13px; color: #52525b; margin-bottom: 8px; }
+    .meta a { color: #18181b; text-decoration: none; font-weight: 600; }
     .items { margin: 8px 0; padding-left: 18px; font-size: 14px; }
     .total { font-weight: 700; font-size: 15px; margin-top: 6px; }
     .comment { background: #fef9c3; padding: 6px 10px; border-radius: 6px; font-size: 13px; margin-top: 8px; }
@@ -148,6 +149,7 @@
         list.innerHTML = orders.map(o => {
           const dt = new Date(o.created_at).toLocaleString('ru-RU');
           const items = (o.items_json || []).map(i => `<li>${i.name} × ${i.qty} — ${i.price * i.qty} ₽</li>`).join('');
+          const telHref = o.phone ? String(o.phone).replace(/[^\d+]/g, '') : '';
           return `
             <div class="card">
               <div class="card-head">
@@ -155,7 +157,7 @@
                 <span>${dt}</span>
               </div>
               <div class="meta">
-                ${o.phone ? `Тел: <b>${o.phone}</b><br>` : ''}
+                ${o.phone ? `Тел: <a href="tel:${telHref}">${o.phone}</a><br>` : ''}
                 ${o.address ? `Адрес: ${o.address}` : ''}
               </div>
               <ul class="items">${items}</ul>

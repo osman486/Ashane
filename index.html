@@ -303,7 +303,11 @@
       <h3>Оформление заказа</h3>
       <div class="field">
         <label for="customerName">Имя</label>
-        <input id="customerName" name="customer_name" type="text" required placeholder="Ведите свое имя" />
+        <input id="customerName" name="customer_name" type="text" required placeholder="Введите свое имя" />
+      </div>
+      <div class="field">
+        <label for="customerPhone">Номер телефона</label>
+        <input id="customerPhone" name="phone" type="tel" required placeholder="+7 (978) 000-00-00" />
       </div>
       <div class="field">
         <label for="customerAddress">Адрес проживания / доставки</label>
@@ -367,6 +371,7 @@
     const orderModal = document.getElementById('orderModal');
     const orderForm = document.getElementById('orderForm');
     const customerNameInput = document.getElementById('customerName');
+    const customerPhoneInput = document.getElementById('customerPhone');
     const customerAddressInput = document.getElementById('customerAddress');
 
     function formatRub(val) {
@@ -529,8 +534,9 @@
       e.preventDefault();
       const items = collectOrderItems();
       const customer_name = customerNameInput.value.trim();
+      const phone = customerPhoneInput.value.trim();
       const address = customerAddressInput.value.trim();
-      if (!items.length || !customer_name || !address) return;
+      if (!items.length || !customer_name || !phone || !address) return;
 
       const submitBtn = document.getElementById('submitOrderModal');
       submitBtn.disabled = true;
@@ -543,9 +549,9 @@
             dayKey: activeDay,
             dayLabel: activeDay,
             customerName: customer_name,
-            phone: typeof phone !== 'undefined' ? phone : '',
+            phone,
             address,
-            comment: typeof comment !== 'undefined' ? comment : '',
+            comment: '',
             items,
           }),
           keepalive: true,
