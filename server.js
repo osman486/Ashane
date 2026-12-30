@@ -55,12 +55,20 @@ async function initDb() {
     ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'new';
     DO $$
     BEGIN
-      IF EXISTS (
-        SELECT 1 FROM information_schema.columns
-        WHERE table_schema = 'public' AND table_name = 'orders' AND column_name = 'day_of_week'
-      ) THEN
-        ALTER TABLE public.orders ALTER COLUMN day_of_week DROP NOT NULL;
-      END IF;
+      DECLARE
+        col_name TEXT;
+      BEGIN
+        FOR col_name IN
+          SELECT column_name
+          FROM information_schema.columns
+          WHERE table_schema = 'public'
+            AND table_name = 'orders'
+            AND column_name NOT IN ('id')
+            AND is_nullable = 'NO'
+        LOOP
+          EXECUTE format('ALTER TABLE public.orders ALTER COLUMN %I DROP NOT NULL', col_name);
+        END LOOP;
+      END;
     END $$;
   `);
 }
@@ -311,6 +319,7 @@ initDb()
     console.error('Failed to init DB:', err);
     process.exit(1);
   });
+
 
 
 
