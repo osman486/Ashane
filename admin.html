@@ -1,0 +1,262 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админ-панель — АШХАНЕ</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f4f5; color: #18181b; margin: 0; padding: 16px; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+    h1 { font-size: 20px; margin: 0; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab { background: #e4e4e7; color: #18181b; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .tab.active { background: #18181b; color: #fff; }
+    button { background: #18181b; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+    button.danger { background: #dc2626; }
+    button.secondary { background: #52525b; }
+    .card { background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .card-head { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; gap: 8px; flex-wrap: wrap; }
+    .meta { font-size: 13px; color: #52525b; margin-bottom: 8px; }
+    .items { margin: 8px 0; padding-left: 18px; font-size: 14px; }
+    .total { font-weight: 700; font-size: 15px; margin-top: 6px; }
+    .comment { background: #fef9c3; padding: 6px 10px; border-radius: 6px; font-size: 13px; margin-top: 8px; }
+    .err { color: #dc2626; background: #fee2e2; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
+    .ok { color: #166534; background: #dcfce7; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid #d4d4d8; border-radius: 8px; font-size: 14px; }
+    .menu-row { display: grid; grid-template-columns: 2fr 90px 1.2fr 1.2fr auto; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid #e4e4e7; }
+    .menu-row:last-child { border-bottom: none; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .hidden { display: none; }
+    @media (max-width: 680px) {
+      .menu-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>Админ-панель АШХАНЕ</h1>
+      <div class="actions">
+        <button class="secondary" onclick="refreshCurrent()">Обновить</button>
+        <button class="danger" onclick="logout()">Выйти</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabOrders" onclick="switchTab('orders')">Заказы</button>
+      <button class="tab" id="tabMenu" onclick="switchTab('menu')">Меню (БД)</button>
+    </div>
+
+    <div id="notice"></div>
+
+    <div id="ordersView">
+      <div id="ordersList">Загрузка...</div>
+    </div>
+
+    <div id="menuView" class="hidden">
+      <div class="card">
+        <div class="card-head">Добавить позицию</div>
+        <div class="grid">
+          <input id="newName" placeholder="Название блюда" />
+          <input id="newPrice" type="number" step="1" min="0" placeholder="Цена (₽)" />
+          <input id="newCategory" placeholder="Категория" />
+          <select id="newDay">
+            <option value="">Любой день</option>
+            <option value="понедельник">Понедельник</option>
+            <option value="вторник">Вторник</option>
+            <option value="среда">Среда</option>
+            <option value="четверг">Четверг</option>
+            <option value="пятница">Пятница</option>
+            <option value="суббота">Суббота</option>
+            <option value="воскресенье">Воскресенье</option>
+          </select>
+        </div>
+        <button onclick="addMenuItem()">+ Добавить в меню</button>
+      </div>
+
+      <div class="card" id="menuList">Загрузка меню...</div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (params.get('key')) {
+      localStorage.setItem('ashhane_admin_key', params.get('key'));
+      history.replaceState({}, document.title, location.pathname);
+    }
+    const adminKey = localStorage.getItem('ashhane_admin_key') || '';
+    let currentTab = 'orders';
+
+    function showNotice(text, isError = false) {
+      const box = document.getElementById('notice');
+      box.innerHTML = text ? `<div class="${isError ? 'err' : 'ok'}">${text}</div>` : '';
+      if (text && !isError) setTimeout(() => { box.innerHTML = ''; }, 2500);
+    }
+
+    function logout() {
+      localStorage.removeItem('ashhane_admin_key');
+      location.reload();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tabOrders').classList.toggle('active', tab === 'orders');
+      document.getElementById('tabMenu').classList.toggle('active', tab === 'menu');
+      document.getElementById('ordersView').classList.toggle('hidden', tab !== 'orders');
+      document.getElementById('menuView').classList.toggle('hidden', tab !== 'menu');
+      refreshCurrent();
+    }
+
+    function refreshCurrent() {
+      if (currentTab === 'orders') loadOrders();
+      else loadMenu();
+    }
+
+    async function api(url, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-key': adminKey,
+          ...(options.headers || {}),
+        },
+      });
+      if (res.status === 401) {
+        showNotice('Нет доступа. Откройте ссылку вида /admin.html?key=ВАШ_КЛЮЧ', true);
+        throw new Error('Unauthorized');
+      }
+      if (!res.ok) throw new Error('Request failed');
+      return res.json();
+    }
+
+    async function loadOrders() {
+      const list = document.getElementById('ordersList');
+      if (!adminKey) {
+        list.innerHTML = '<div class="err">Откройте страницу со ссылкой <code>/admin.html?key=ВАШ_КЛЮЧ</code></div>';
+        return;
+      }
+      try {
+        const data = await api('/api/admin/orders');
+        const orders = data.orders || [];
+        if (orders.length === 0) {
+          list.innerHTML = '<div class="card">Заказов пока нет.</div>';
+          return;
+        }
+        list.innerHTML = orders.map(o => {
+          const dt = new Date(o.created_at).toLocaleString('ru-RU');
+          const items = (o.items_json || []).map(i => `<li>${i.name} × ${i.qty} — ${i.price * i.qty} ₽</li>`).join('');
+          return `
+            <div class="card">
+              <div class="card-head">
+                <span>#${o.id} — ${o.customer_name} (${o.day_label})</span>
+                <span>${dt}</span>
+              </div>
+              <div class="meta">
+                ${o.phone ? `Тел: <b>${o.phone}</b><br>` : ''}
+                ${o.address ? `Адрес: ${o.address}` : ''}
+              </div>
+              <ul class="items">${items}</ul>
+              <div class="total">Итого: ${o.total} ₽</div>
+              ${o.comment ? `<div class="comment">Комментарий: ${o.comment}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        if (e.message !== 'Unauthorized') showNotice('Ошибка загрузки заказов', true);
+      }
+    }
+
+    async function loadMenu() {
+      const list = document.getElementById('menuList');
+      if (!adminKey) {
+        list.innerHTML = '<div class="err">Нет ключа доступа.</div>';
+        return;
+      }
+      try {
+        const data = await api('/api/admin/menu');
+        const items = data.items || [];
+        if (items.length === 0) {
+          list.innerHTML = 'В базе пока нет позиций.';
+          return;
+        }
+        list.innerHTML = items.map(item => `
+          <div class="menu-row" data-id="${item.id}">
+            <input class="m-name" value="${String(item.name || '').replace(/"/g, '&quot;')}" />
+            <input class="m-price" type="number" step="1" min="0" value="${item.price}" />
+            <input class="m-cat" value="${String(item.category || '').replace(/"/g, '&quot;')}" placeholder="Категория" />
+            <input class="m-day" value="${String(item.day_of_week || '').replace(/"/g, '&quot;')}" placeholder="День недели" />
+            <div class="actions">
+              <button onclick="saveMenuItem(${item.id}, this)">Сохранить</button>
+              <button class="danger" onclick="deleteMenuItem(${item.id})">Удалить</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        if (e.message !== 'Unauthorized') showNotice('Ошибка загрузки меню', true);
+      }
+    }
+
+    async function addMenuItem() {
+      const name = document.getElementById('newName').value.trim();
+      const price = Number(document.getElementById('newPrice').value);
+      const category = document.getElementById('newCategory').value.trim();
+      const day_of_week = document.getElementById('newDay').value;
+
+      if (!name || Number.isNaN(price) || price < 0) {
+        showNotice('Укажите название и корректную цену', true);
+        return;
+      }
+      try {
+        await api('/api/admin/menu', {
+          method: 'POST',
+          body: JSON.stringify({ name, price, category, day_of_week, is_available: true }),
+        });
+        document.getElementById('newName').value = '';
+        document.getElementById('newPrice').value = '';
+        document.getElementById('newCategory').value = '';
+        showNotice('Позиция добавлена в базу данных');
+        loadMenu();
+      } catch (e) {
+        showNotice('Ошибка при добавлении позиции', true);
+      }
+    }
+
+    async function saveMenuItem(id, btn) {
+      const row = btn.closest('.menu-row');
+      const name = row.querySelector('.m-name').value.trim();
+      const price = Number(row.querySelector('.m-price').value);
+      const category = row.querySelector('.m-cat').value.trim();
+      const day_of_week = row.querySelector('.m-day').value.trim();
+
+      try {
+        await api(`/api/admin/menu/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ name, price, category, day_of_week, is_available: true }),
+        });
+        showNotice('Изменения сохранены в БД');
+      } catch (e) {
+        showNotice('Ошибка при сохранении', true);
+      }
+    }
+
+    async function deleteMenuItem(id) {
+      if (!confirm('Удалить эту позицию из меню?')) return;
+      try {
+        await api(`/api/admin/menu/${id}`, { method: 'DELETE' });
+        showNotice('Позиция удалена из БД');
+        loadMenu();
+      } catch (e) {
+        showNotice('Ошибка при удалении', true);
+      }
+    }
+
+    loadOrders();
+    setInterval(() => {
+      if (currentTab === 'orders' && adminKey) loadOrders();
+    }, 15000);
+  </script>
+</body>
+</html>
