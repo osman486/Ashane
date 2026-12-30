@@ -171,8 +171,8 @@ app.post('/api/order', async (req, res) => {
 
     await client.query(
       `INSERT INTO public.orders (day_label, day_of_week, customer_name, phone, address, comment, items_json, total)
-       VALUES ($1, $1, $2, $3, $4, $5, $6::jsonb, $7)`,
-      [dayLabel, cleanName, cleanPhone, cleanAddress, cleanComment, JSON.stringify(normalizedItems), total]
+       VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8)`,
+      [dayLabel, dayLabel, cleanName, cleanPhone, cleanAddress, cleanComment, JSON.stringify(normalizedItems), total]
     );
 
     await client.query(
@@ -311,5 +311,6 @@ initDb()
     console.error('Failed to init DB:', err);
     process.exit(1);
   });
+
 
 
