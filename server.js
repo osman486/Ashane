@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const pg = require('pg');
 const path = require('path');
 
@@ -6,6 +6,7 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 
 const DATABASE_URL = process.env.DATABASE_URL;
+const ADMIN_KEY = (process.env.ADMIN_KEY || '').trim();
 const SMS_API_KEY = (process.env.SMS_API_KEY || '').trim();
 const SMS_PHONE = (process.env.SMS_PHONE || '79788623719').replace(/\D/g, '');
 
@@ -29,75 +30,51 @@ const DAY_ALIASES = {
   воскресенье: ['воскресенье', 'sun', 'sunday', '7'],
 };
 
+async function initDb() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS public.orders (
+      id SERIAL PRIMARY KEY,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      day_label TEXT NOT NULL DEFAULT 'Сегодня',
+      customer_name TEXT NOT NULL DEFAULT 'Без имени',
+      phone TEXT DEFAULT '',
+      address TEXT DEFAULT '',
+      comment TEXT DEFAULT '',
+      items_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+      total NUMERIC(10, 2) NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'new'
+    );
+  `);
+}
+
+function requireAdmin(req, res, next) {
+  const key = String(req.headers['x-admin-key'] || req.query.key || '').trim();
+  if (!ADMIN_KEY || key !== ADMIN_KEY) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  return next();
+}
+
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(__dirname));
-
-function formatOrderSms(payload) {
-  const {
-    dayLabel = 'Меню',
-    customerName = 'Не указано',
-    phone = '',
-    address = '',
-    comment = '',
-    items = [],
-    total = 0,
-  } = payload;
-
-  const lines = [
-    `АШХАНЕ (${dayLabel})`,
-    `Имя: ${customerName}`,
-    phone ? `Тел: ${phone}` : null,
-    address ? `Адрес: ${address}` : null,
-    'Состав:',
-    ...items.map((item) => `- ${item.name} x${item.qty} (${item.price * item.qty} р)`),
-    `Итого: ${total} р`,
-    comment ? `Коммент: ${comment}` : null,
-  ].filter(Boolean);
-
-  return lines.join('\n').slice(0, 700);
-}
-
-async function sendSmsOrder(payload) {
-  if (!SMS_API_KEY) {
-    console.warn('SMS_API_KEY is missing; SMS skipped');
-    return { ok: false, reason: 'missing_api_key' };
-  }
-
-  const text = formatOrderSms(payload);
-  const body = new URLSearchParams({
-    api_id: SMS_API_KEY,
-    to: SMS_PHONE,
-    msg: text,
-    json: '1',
-  });
-
-  const response = await fetch('https://sms.ru/sms/send', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: body.toString(),
-  });
-
-  const data = await response.json().catch(() => null);
-  if (!response.ok || !data || data.status !== 'OK') {
-    console.error('SMS.ru send failed:', { status: response.status, data });
-    return { ok: false, reason: 'sms_api_error', data };
-  }
-
-  return { ok: true, data };
-}
 
 app.get('/favicon.ico', (_req, res) => res.status(204).end());
 
 app.get('/api/health', async (_req, res) => {
   try {
     await pool.query('SELECT 1');
-    res.json({ ok: true, smsConfigured: Boolean(SMS_API_KEY) });
+    res.json({
+      ok: true,
+      adminConfigured: Boolean(ADMIN_KEY),
+      smsConfigured: Boolean(SMS_API_KEY),
+    });
   } catch (err) {
     console.error('Health check failed:', err);
     res.status(500).json({ ok: false });
   }
 });
 
+// ---- Публичные маршруты меню ----
 app.get('/api/menu', async (_req, res) => {
   try {
     const result = await pool.query(
@@ -136,9 +113,9 @@ app.get('/api/menu/:day', async (req, res) => {
   }
 });
 
+// ---- Оформление заказа ----
 app.post('/api/order', async (req, res) => {
   const {
-    dayKey = 'today',
     dayLabel = 'Сегодня',
     customerName = '',
     phone = '',
@@ -147,7 +124,7 @@ app.post('/api/order', async (req, res) => {
     items = [],
   } = req.body || {};
 
-  const cleanName = String(customerName).trim();
+  const cleanName = String(customerName).trim() || 'Без имени';
   const cleanPhone = String(phone).trim();
   const cleanAddress = String(address).trim();
   const cleanComment = String(comment).trim();
@@ -175,6 +152,12 @@ app.post('/api/order', async (req, res) => {
     await client.query('BEGIN');
 
     await client.query(
+      `INSERT INTO public.orders (day_label, customer_name, phone, address, comment, items_json, total)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)`,
+      [dayLabel, cleanName, cleanPhone, cleanAddress, cleanComment, JSON.stringify(normalizedItems), total]
+    );
+
+    await client.query(
       `INSERT INTO public.order_counters (order_date, orders_count, revenue_sum, tg_sent_count, last_tg_ok, updated_at)
        VALUES (CURRENT_DATE, 1, $1, 0, false, NOW())
        ON CONFLICT (order_date)
@@ -186,6 +169,7 @@ app.post('/api/order', async (req, res) => {
     );
 
     await client.query('COMMIT');
+    return res.json({ ok: true, total });
   } catch (err) {
     await client.query('ROLLBACK');
     console.error('Order DB error:', err);
@@ -193,34 +177,119 @@ app.post('/api/order', async (req, res) => {
   } finally {
     client.release();
   }
+});
 
-  let smsResult = { ok: false };
+// ---- АДМИН API: Заказы ----
+app.get('/api/admin/orders', requireAdmin, async (_req, res) => {
   try {
-    smsResult = await sendSmsOrder({
-      dayKey,
-      dayLabel,
-      customerName: cleanName || 'Без имени',
-      phone: cleanPhone,
-      address: cleanAddress,
-      comment: cleanComment,
-      items: normalizedItems,
-      total,
-    });
+    const result = await pool.query(
+      `SELECT id, created_at, day_label, customer_name, phone, address, comment, items_json, total, status
+       FROM public.orders
+       ORDER BY id DESC
+       LIMIT 100`
+    );
+    return res.json({ orders: result.rows });
   } catch (err) {
-    console.error('SMS notify error:', err);
+    console.error('Admin orders load error:', err);
+    return res.status(500).json({ error: 'Failed to load orders' });
+  }
+});
+
+// ---- АДМИН API: Меню (CRUD в PostgreSQL) ----
+app.get('/api/admin/menu', requireAdmin, async (_req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, name, price, category, day_of_week, COALESCE(is_available, true) AS is_available
+       FROM public.menu_items
+       ORDER BY id DESC`
+    );
+    return res.json({ items: result.rows });
+  } catch (err) {
+    console.error('Admin menu load error:', err);
+    return res.status(500).json({ error: 'Failed to load menu' });
+  }
+});
+
+app.post('/api/admin/menu', requireAdmin, async (req, res) => {
+  const { name, price, category = '', day_of_week = '', is_available = true } = req.body || {};
+  const cleanName = String(name || '').trim();
+  const cleanPrice = Number(price);
+
+  if (!cleanName || Number.isNaN(cleanPrice) || cleanPrice < 0) {
+    return res.status(400).json({ error: 'Invalid name or price' });
   }
 
-  return res.json({
-    ok: true,
-    total,
-    smsSent: Boolean(smsResult.ok),
-  });
+  try {
+    const result = await pool.query(
+      `INSERT INTO public.menu_items (name, price, category, day_of_week, is_available)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, name, price, category, day_of_week, is_available`,
+      [cleanName, cleanPrice, String(category).trim(), String(day_of_week).trim().toLowerCase(), Boolean(is_available)]
+    );
+    return res.json({ ok: true, item: result.rows[0] });
+  } catch (err) {
+    console.error('Admin menu add error:', err);
+    return res.status(500).json({ error: 'Failed to add menu item' });
+  }
+});
+
+app.put('/api/admin/menu/:id', requireAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+  const { name, price, category = '', day_of_week = '', is_available = true } = req.body || {};
+  const cleanName = String(name || '').trim();
+  const cleanPrice = Number(price);
+
+  if (!id || !cleanName || Number.isNaN(cleanPrice) || cleanPrice < 0) {
+    return res.status(400).json({ error: 'Invalid data' });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE public.menu_items
+       SET name = $1, price = $2, category = $3, day_of_week = $4, is_available = $5
+       WHERE id = $6
+       RETURNING id, name, price, category, day_of_week, is_available`,
+      [cleanName, cleanPrice, String(category).trim(), String(day_of_week).trim().toLowerCase(), Boolean(is_available), id]
+    );
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Item not found' });
+    }
+    return res.json({ ok: true, item: result.rows[0] });
+  } catch (err) {
+    console.error('Admin menu update error:', err);
+    return res.status(500).json({ error: 'Failed to update menu item' });
+  }
+});
+
+app.delete('/api/admin/menu/:id', requireAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!id) {
+    return res.status(400).json({ error: 'Invalid id' });
+  }
+
+  try {
+    const result = await pool.query('DELETE FROM public.menu_items WHERE id = $1', [id]);
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Item not found' });
+    }
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error('Admin menu delete error:', err);
+    return res.status(500).json({ error: 'Failed to delete menu item' });
+  }
 });
 
 app.get('/', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.listen(PORT, () => {
-  console.log(`Ashhane server listening on :${PORT}`);
-});
+initDb()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Ashhane server listening on :${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error('Failed to init DB:', err);
+    process.exit(1);
+  });
