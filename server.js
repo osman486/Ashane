@@ -206,6 +206,16 @@ app.post('/api/order', async (req, res) => {
 });
 
 // ---- АДМИН API: Заказы ----
+app.delete('/api/admin/orders', requireAdmin, async (req, res) => {
+  try {
+    await pool.query('TRUNCATE TABLE public.orders RESTART IDENTITY');
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Admin orders clear error:', err);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
 app.get('/api/admin/orders', requireAdmin, async (_req, res) => {
   try {
     const result = await pool.query(
@@ -319,6 +329,7 @@ initDb()
     console.error('Failed to init DB:', err);
     process.exit(1);
   });
+
 
 
 

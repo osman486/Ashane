@@ -30,6 +30,7 @@
     .menu-row { display: grid; grid-template-columns: 2fr 90px 1.2fr 1.2fr auto; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid #e4e4e7; }
     .menu-row:last-child { border-bottom: none; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .orders-toolbar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
     .hidden { display: none; }
     @media (max-width: 680px) {
       .menu-row { grid-template-columns: 1fr 1fr; }
@@ -54,6 +55,9 @@
     <div id="notice"></div>
 
     <div id="ordersView">
+      <div class="orders-toolbar">
+        <button class="danger" onclick="clearAllOrders()">Очистить все заказы</button>
+      </div>
       <div id="ordersList">Загрузка...</div>
     </div>
 
@@ -168,6 +172,17 @@
         }).join('');
       } catch (e) {
         if (e.message !== 'Unauthorized') showNotice('Ошибка загрузки заказов', true);
+      }
+    }
+
+    async function clearAllOrders() {
+      if (!confirm('Точно удалить ВСЕ заказы из базы? Это действие нельзя отменить.')) return;
+      try {
+        await api('/api/admin/orders', { method: 'DELETE' });
+        showNotice('Все заказы очищены');
+        loadOrders();
+      } catch (e) {
+        if (e.message !== 'Unauthorized') showNotice('Ошибка при очистке заказов', true);
       }
     }
 
